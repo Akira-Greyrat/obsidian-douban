@@ -1767,102 +1767,182 @@ to {
 }
 
 .dt-app .dt-fav-modal {
-  width: min(560px, 92vw);
-  max-height: 82vh;
-  overflow-y: auto;
+  gap: 12px;
+  width: min(860px, 94vw);
+  height: min(680px, 86vh);
+  max-height: 86vh;
+  padding: 20px;
+  overflow: hidden;
 }
 
-.dt-app .dt-fav-hint {
-  margin: -4px 0 0;
+.dt-app .dt-fav-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.dt-app .dt-fav-total {
   color: var(--dt-muted);
   font-size: 12px;
-  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
 }
 
-.dt-app .dt-fav-groups {
+/* toolbar: search + role tabs + new group */
+
+.dt-app .dt-fav-toolbar {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
-.dt-app .dt-fav-group {
+.dt-app .dt-fav-search {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  flex: 1 1 220px;
   gap: 8px;
-  padding: 12px;
+  min-width: 180px;
+  height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--dt-border);
+  border-radius: 10px;
+  background: var(--background-secondary);
+  color: var(--dt-muted);
+}
+
+.dt-app .dt-fav-search:focus-within {
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 22%, transparent);
+}
+
+.dt-app .dt-fav-search svg {
+  flex: none;
+}
+
+.dt-app .dt-fav-search input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 30px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-normal);
+  font-family: inherit;
+  font-size: 12.5px;
+}
+
+.dt-app .dt-fav-search input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.dt-app .dt-fav-roles {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
   border: 1px solid var(--dt-border);
   border-radius: 12px;
   background: var(--background-secondary);
 }
 
-.dt-app .dt-fav-group-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-normal);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.dt-app .dt-fav-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.dt-app .dt-fav-chip {
+.dt-app .dt-fav-roles .dt-fav-role-tab {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  max-width: 100%;
-  padding: 4px 5px 4px 11px;
-  border: 1px solid color-mix(in srgb, var(--interactive-accent) 28%, var(--dt-border));
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
-  color: var(--text-normal);
-  font-size: 12.5px;
-  line-height: 1.4;
-  word-break: break-word;
-}
-
-.dt-app .dt-fav-chip-remove {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
+  gap: 4px;
+  height: 28px;
   min-height: 0;
-  padding: 0;
+  padding: 0 11px;
   margin: 0;
   border: none;
-  border-radius: 50%;
+  border-radius: 8px;
   background: transparent;
   box-shadow: none;
   color: var(--dt-muted);
+  font-size: 12.5px;
+  font-weight: 500;
   cursor: pointer;
-  transition: background 120ms ease, color 120ms ease;
+  transition: background 140ms ease, color 140ms ease;
 }
 
-.dt-app .dt-fav-chip-remove:hover {
-  background: color-mix(in srgb, var(--interactive-accent) 18%, transparent);
+.dt-app .dt-fav-roles .dt-fav-role-tab:hover {
+  background: var(--background-modifier-hover);
   color: var(--text-normal);
   transform: none;
 }
 
-.dt-app .dt-fav-add {
+.dt-app .dt-fav-roles .dt-fav-role-tab.active {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-weight: 600;
+}
+
+.dt-app .dt-fav-roles .dt-fav-role-tab.active .dt-count {
+  color: inherit;
+  opacity: 0.85;
+}
+
+.dt-app .dt-fav-roles .dt-fav-role-tab:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 28%, transparent);
+}
+
+.dt-app .dt-fav-newgroup-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--dt-border);
+  border-radius: 10px;
+  background: var(--background-secondary);
+  box-shadow: none;
+  color: var(--dt-muted);
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+
+.dt-app .dt-fav-newgroup-btn:hover {
+  border-color: var(--interactive-accent);
+  background: var(--background-secondary);
+  color: var(--interactive-accent);
+  transform: none;
+}
+
+.dt-app .dt-fav-newgroup-btn:focus-visible {
+  outline: none;
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 25%, transparent);
+}
+
+/* add-member bar */
+
+.dt-app .dt-fav-addbar {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .dt-app .dt-fav-input {
-  flex: 1;
+  flex: 1 1 160px;
   min-width: 0;
-  height: 32px;
-  padding: 0 10px;
+  height: 34px;
+  padding: 0 11px;
+  margin: 0;
   border: 1px solid var(--dt-border);
   border-radius: 10px;
-  background: var(--background-primary);
+  background: var(--background-secondary);
+  box-shadow: none;
   color: var(--text-normal);
   font-family: inherit;
   font-size: 12.5px;
@@ -1871,14 +1951,14 @@ to {
 .dt-app .dt-fav-input:focus {
   outline: none;
   border-color: var(--interactive-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 25%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 22%, transparent);
 }
 
 .dt-app .dt-fav-add-btn {
   flex: none;
-  height: 32px;
+  height: 34px;
   min-height: 0;
-  padding: 0 14px;
+  padding: 0 16px;
   margin: 0;
   border: none;
   border-radius: 10px;
@@ -1899,6 +1979,318 @@ to {
 .dt-app .dt-fav-add-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.dt-app .dt-fav-error {
+  margin-top: -6px;
+  color: var(--color-red, #e5484d);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* inline new-group form */
+
+.dt-app .dt-fav-newgroup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px dashed color-mix(in srgb, var(--interactive-accent) 45%, var(--dt-border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--interactive-accent) 5%, var(--background-secondary));
+}
+
+.dt-app .dt-fav-newgroup-label {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.dt-app .dt-fav-newgroup .dt-fav-input {
+  flex: 1 1 180px;
+  height: 32px;
+  background: var(--background-primary);
+}
+
+.dt-app .dt-fav-newgroup .dt-fav-add-btn {
+  height: 32px;
+  padding: 0 14px;
+}
+
+.dt-app .dt-fav-cancel-btn {
+  flex: none;
+  height: 32px;
+  min-height: 0;
+  padding: 0 12px;
+  margin: 0;
+  border: 1px solid var(--dt-border);
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.dt-app .dt-fav-cancel-btn:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+  transform: none;
+}
+
+/* scrollable grouped list */
+
+.dt-app .dt-fav-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 3px;
+}
+
+.dt-app .dt-fav-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  padding: 36px 16px;
+  color: var(--dt-muted);
+  font-size: 13px;
+}
+
+.dt-app .dt-fav-group {
+  flex: none;
+  border: 1px solid var(--dt-border);
+  border-radius: 12px;
+  background: var(--background-secondary);
+  overflow: hidden;
+}
+
+.dt-app .dt-fav-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 8px 6px 10px;
+  user-select: none;
+  transition: background 120ms ease;
+}
+
+.dt-app .dt-fav-group-head:hover {
+  background: var(--background-modifier-hover);
+}
+
+.dt-app .dt-fav-caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--dt-muted);
+  cursor: pointer;
+}
+
+.dt-app .dt-fav-caret:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+  transform: none;
+}
+
+.dt-app .dt-fav-caret svg {
+  transition: transform 140ms ease;
+}
+
+.dt-app .dt-fav-caret.open svg {
+  transform: rotate(90deg);
+}
+
+.dt-app .dt-fav-group-name {
+  color: var(--text-normal);
+  font-size: 13px;
+  font-weight: 700;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dt-app .dt-fav-rename-input {
+  flex: 1 1 120px;
+  min-width: 0;
+  max-width: 260px;
+  height: 28px;
+  padding: 0 8px;
+  margin: 0;
+  border: 1px solid var(--interactive-accent);
+  border-radius: 8px;
+  background: var(--background-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 22%, transparent);
+  color: var(--text-normal);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dt-app .dt-fav-rename-input:focus {
+  outline: none;
+}
+
+.dt-app .dt-fav-group-count {
+  margin-left: auto;
+  color: var(--dt-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dt-app .dt-fav-group-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--dt-muted);
+  opacity: 0.65;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, opacity 120ms ease;
+}
+
+.dt-app .dt-fav-group-more:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+  opacity: 1;
+  transform: none;
+}
+
+.dt-app .dt-fav-group-more:focus-visible,
+.dt-app .dt-fav-caret:focus-visible,
+.dt-app .dt-fav-member-remove:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 28%, transparent);
+}
+
+.dt-app .dt-fav-group-empty {
+  padding: 4px 14px 12px 42px;
+  color: var(--dt-muted);
+  font-size: 12px;
+}
+
+.dt-app .dt-fav-members {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0 6px 6px;
+  list-style: none;
+}
+
+.dt-app .dt-fav-member {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 5px 6px 5px 14px;
+  border-radius: 9px;
+  transition: background 120ms ease;
+}
+
+.dt-app .dt-fav-member:hover {
+  background: var(--background-modifier-hover);
+}
+
+.dt-app .dt-fav-member-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-normal);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dt-app .dt-fav-member-date {
+  flex: none;
+  color: var(--dt-muted);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dt-app .dt-fav-member-role {
+  flex: none;
+  margin-left: auto;
+  padding: 2px 8px;
+  border: 1px solid var(--dt-border);
+  border-radius: 7px;
+  background: var(--background-primary);
+  color: var(--dt-muted);
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.dt-app .dt-fav-member-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--dt-muted);
+  opacity: 0.45;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, opacity 120ms ease;
+}
+
+.dt-app .dt-fav-member:hover .dt-fav-member-remove {
+  opacity: 1;
+}
+
+.dt-app .dt-fav-member-remove:hover {
+  background: color-mix(in srgb, var(--color-red, #e5484d) 12%, transparent);
+  color: var(--color-red, #e5484d);
+  transform: none;
+}
+
+.dt-app .dt-fav-footnote {
+  margin-top: -2px;
+  color: var(--dt-muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dt-app .dt-fav-caret svg,
+  .dt-app .dt-fav-role-tab,
+  .dt-app .dt-fav-member,
+  .dt-app .dt-fav-group-head {
+    transition: none;
+  }
 }
 
 /* ---------- delete confirm ---------- */

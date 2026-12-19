@@ -1,7 +1,7 @@
 import { Plugin } from "obsidian";
 import { TeleplayView, VIEW_TYPE_TELEPLAY } from "./ui/view";
 import { DEFAULT_SETTINGS, DoubanTrackerSettingTab, type DoubanTrackerSettings } from "./settings";
-import { normalizeFavoriteGroups } from "./data/favorites";
+import { normalizeFavoriteData } from "./data/favorites";
 
 export default class DoubanTrackerPlugin extends Plugin {
   declare settings: DoubanTrackerSettings;
@@ -21,7 +21,7 @@ export default class DoubanTrackerPlugin extends Plugin {
   async loadSettings(): Promise<void> {
     const data = (await this.loadData()) as Partial<DoubanTrackerSettings> | null;
     this.settings = Object.assign({}, DEFAULT_SETTINGS, data ?? {});
-    this.settings.favorites = normalizeFavoriteGroups(data?.favorites);
+    this.settings.favorites = normalizeFavoriteData(data?.favorites);
   }
 
   async saveSettings(): Promise<void> {
