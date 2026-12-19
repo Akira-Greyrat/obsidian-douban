@@ -1,0 +1,9 @@
+{
+  "id": "douban-tracker",
+  "name": "豆瓣追番追剧",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "用一个精致的面板管理追番追剧记录：搜豆瓣导入、记录开始/看完日期、筛选与搜索。",
+  "author": "local",
+  "isDesktopOnly": true
+}

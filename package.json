@@ -1,0 +1,21 @@
+{
+  "name": "douban-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "node esbuild.config.mjs production",
+    "dev": "node esbuild.config.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "esbuild-svelte": "^0.9.5",
+    "obsidian": "^1.16.0",
+    "svelte": "^5.62.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
