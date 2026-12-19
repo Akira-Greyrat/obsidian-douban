@@ -39,22 +39,24 @@ export class DoubanTrackerSettingTab extends PluginSettingTab {
     this.addDirSetting(containerEl, "书籍目录", "书籍笔记所在的库内目录。", "bookDir", DEFAULT_SETTINGS.bookDir);
     this.addDirSetting(containerEl, "封面资源目录", "封面图片所在的库内目录，导入新条目时封面会保存到这里。", "assetsDir", DEFAULT_SETTINGS.assetsDir);
 
-    new Setting(containerEl)
-      .setName("豆瓣 Cookie")
-      .setDesc("可选；仅当豆瓣接口要求验证时填写，只保存在本机插件数据里。")
-      .setClass("dt-setting-row dt-setting-textarea-row")
-      .addTextArea((area) => {
-        area
-          .setPlaceholder("留空即可")
-          .setValue(this.plugin.settings.cookie)
-          .onChange(async (value) => {
-            this.plugin.settings.cookie = value.trim();
-            await this.plugin.saveSettings();
-          });
-        area.inputEl.addClass("dt-setting-textarea");
-        area.inputEl.rows = 3;
-        area.inputEl.spellcheck = false;
-      });
+    const cookieCard = containerEl.createDiv({ cls: "dt-setting-card dt-setting-cookie-card" });
+    cookieCard.createDiv({ cls: "dt-setting-name", text: "豆瓣 Cookie" });
+    cookieCard.createDiv({
+      cls: "dt-setting-desc",
+      text: "可选；仅当豆瓣接口要求验证时填写，只保存在本机插件数据里。",
+    });
+    const cookieInput = cookieCard.createEl("textarea", { cls: "dt-setting-textarea" });
+    cookieInput.placeholder = "留空即可";
+    cookieInput.value = this.plugin.settings.cookie;
+    cookieInput.rows = 3;
+    cookieInput.spellcheck = false;
+    cookieInput.style.setProperty("height", "84px", "important");
+    cookieInput.style.setProperty("min-height", "84px", "important");
+    cookieInput.style.setProperty("max-height", "220px", "important");
+    cookieInput.addEventListener("input", async () => {
+      this.plugin.settings.cookie = cookieInput.value.trim();
+      await this.plugin.saveSettings();
+    });
 
     const stateSetting = new Setting(containerEl)
       .setName("默认状态")
