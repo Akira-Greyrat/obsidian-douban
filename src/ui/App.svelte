@@ -12,7 +12,7 @@
     filterItems,
     type FilterState,
   } from "../data/filters";
-  import { scanTeleplays, updateTeleplay } from "../data/notes";
+  import { deleteTeleplay, scanTeleplays, updateTeleplay } from "../data/notes";
   import { normalizeFavoriteGroups, type FavoriteGroups } from "../data/favorites";
   import { importDoubanSubject, type ImportOptions } from "../douban/import";
   import { applyStatusChangeIfChanged, isValidIsoDate, todayIso } from "../data/status";
@@ -77,6 +77,18 @@
 
   function openDouban(url: string): void {
     window.open(url);
+  }
+
+  async function handleDelete(path: string): Promise<void> {
+    try {
+      await deleteTeleplay(app, path);
+      selectedPath = null;
+      items = items.filter((it) => it.path !== path);
+      refresh();
+      new Notice("已将笔记移到回收站");
+    } catch (e) {
+      new Notice(`删除失败：${e instanceof Error ? e.message : String(e)}`);
+    }
   }
 
   async function handleFavoritesChange(next: FavoriteGroups): Promise<void> {
@@ -189,6 +201,7 @@
       onOpenUrl={() => {
         if (selected.url) openDouban(selected.url);
       }}
+      onDelete={() => void handleDelete(selected.path)}
     />
   {/if}
 

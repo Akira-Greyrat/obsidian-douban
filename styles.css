@@ -1900,3 +1900,46 @@ to {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* ---------- delete confirm ---------- */
+
+.dt-app .dt-btn-danger {
+  margin-left: auto;
+  border-color: color-mix(in srgb, var(--color-red, #e5484d) 40%, var(--dt-border));
+  background: transparent;
+  color: var(--color-red, #e5484d);
+}
+
+.dt-app .dt-btn-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-red, #e5484d) 10%, transparent);
+  filter: none;
+}
+
+.dt-app .dt-btn-danger-solid {
+  border: none;
+  background: #dc2626;
+  color: #fff;
+  font-weight: 600;
+}
+
+.dt-app .dt-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--color-red, #e5484d) 35%, var(--dt-border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-red, #e5484d) 7%, var(--background-secondary));
+}
+
+.dt-app .dt-confirm-text {
+  color: var(--text-normal);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.dt-app .dt-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

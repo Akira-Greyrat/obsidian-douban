@@ -179,6 +179,13 @@ export function findNoteByTitle(app: App, dir: string, title: string): TFile | n
   return null;
 }
 
+export async function deleteTeleplay(app: App, path: string): Promise<void> {
+  const file = app.vault.getAbstractFileByPath(path);
+  if (!(file instanceof TFile)) throw new Error("笔记不存在，可能已被移动或删除");
+  const trashed = await app.fileManager.trashFile(file);
+  if (!trashed) throw new Error("删除失败");
+}
+
 export function findNoteByDoubanId(app: App, dirs: string[], doubanId: string): TFile | null {
   const seen = new Set<string>();
   for (const dir of dirs) {

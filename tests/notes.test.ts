@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { App } from "obsidian";
-import { findNoteByDoubanId, scanTeleplays, updateTeleplay } from "../src/data/notes";
+import { deleteTeleplay, findNoteByDoubanId, scanTeleplays, updateTeleplay } from "../src/data/notes";
 import { createFakeApp } from "./helpers/fake-app";
 
 const NOTE = "500-Template/teleplay/a.md";
@@ -69,6 +69,17 @@ describe("updateTeleplay", () => {
     await expect(updateTeleplay(app, "500-Template/teleplay/missing.md", { myRating: 1 })).rejects.toThrow(
       "笔记不存在",
     );
+  });
+});
+
+describe("deleteTeleplay", () => {
+  it("moves the note to trash and rejects missing paths", async () => {
+    const fake = createFakeApp({ notes: [{ path: NOTE, fm: { title: "T" } }] });
+    const app = fake.app as unknown as App;
+    await deleteTeleplay(app, NOTE);
+    expect(fake.getFrontmatter(NOTE)).toBeUndefined();
+    expect(fake.deleted).toEqual([NOTE]);
+    await expect(deleteTeleplay(app, NOTE)).rejects.toThrow("笔记不存在");
   });
 });
 

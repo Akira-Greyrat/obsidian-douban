@@ -11,13 +11,17 @@
     onUpdate,
     onOpenNote,
     onOpenUrl,
+    onDelete,
   }: {
     item: TeleplayItem;
     onClose: () => void;
     onUpdate: (patch: TeleplayPatch) => void;
     onOpenNote: () => void;
     onOpenUrl: () => void;
+    onDelete: () => void;
   } = $props();
+
+  let confirmingDelete = $state(false);
 
   const states: TeleplayState[] = ["wish", "do", "collect"];
   const placeholder = $derived(coverPlaceholder(item.title));
@@ -196,9 +200,32 @@
       </section>
     {/if}
 
+    {#if confirmingDelete}
+      <div class="dt-confirm" role="alertdialog" aria-label="确认删除">
+        <div class="dt-confirm-text">确定删除「{item.title}」这篇笔记吗？文件会移到回收站，可从回收站恢复。</div>
+        <div class="dt-confirm-actions">
+          <button type="button" class="dt-btn" onclick={() => (confirmingDelete = false)}>取消</button>
+          <button
+            type="button"
+            class="dt-btn dt-btn-danger-solid"
+            onclick={() => {
+              confirmingDelete = false;
+              onDelete();
+            }}
+          >确认删除</button>
+        </div>
+      </div>
+    {/if}
+
     <div class="dt-detail-actions">
       <button type="button" class="dt-btn dt-btn-primary" onclick={onOpenNote}>打开笔记</button>
       <button type="button" class="dt-btn" onclick={onOpenUrl} disabled={!item.url}>在豆瓣打开</button>
+      <button
+        type="button"
+        class="dt-btn dt-btn-danger"
+        disabled={confirmingDelete}
+        onclick={() => (confirmingDelete = true)}
+      >删除笔记</button>
     </div>
   </div>
 </div>

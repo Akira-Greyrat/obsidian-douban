@@ -104,6 +104,12 @@ export function createFakeApp(options?: { notes?: FakeNoteSeed[]; assets?: strin
   };
 
   const fileManager = {
+    trashFile: async (file: TFile): Promise<boolean> => {
+      if (!entries.has(file.path)) return false;
+      entries.delete(file.path);
+      deleted.push(file.path);
+      return true;
+    },
     processFrontMatter: async (file: TFile, fn: (fm: Record<string, unknown>) => void): Promise<void> => {
       const entry = entries.get(file.path);
       if (!entry) throw new Error("missing file");
