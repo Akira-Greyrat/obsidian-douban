@@ -131,7 +131,7 @@
       {:else if loading}
         <div class="dt-import-hint">正在搜索豆瓣…</div>
       {:else if searched && results.length === 0}
-        <div class="dt-import-hint">没有搜到结果，试试更短的关键词</div>
+        <div class="dt-import-hint">没有搜到结果，试试输入更完整的作品名</div>
       {:else if !searched}
         <div class="dt-import-hint">输入关键词或粘贴豆瓣条目链接开始搜索。</div>
       {:else}
