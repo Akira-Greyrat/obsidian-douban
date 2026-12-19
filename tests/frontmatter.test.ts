@@ -1,0 +1,184 @@
+import { describe, expect, it } from "vitest";
+import type { DoubanSubjectDetail } from "../src/types";
+import {
+  buildImportedFields,
+  buildNoteBody,
+  itemFromNote,
+  sameDoubanId,
+  serializeFrontmatter,
+} from "../src/data/frontmatter";
+
+describe("serializeFrontmatter", () => {
+  it("quotes unsafe scalars and formats arrays and nulls", () => {
+    expect(
+      serializeFrontmatter({
+        title: "标题: 副标题",
+        tags: [],
+        genre: ["剧情", "家庭"],
+        myRating: null,
+        desc: "多行\n描述",
+        score: 8.5,
+      }),
+    ).toBe(
+      '---\ntitle: "标题: 副标题"\ntags: []\ngenre:\n  - 剧情\n  - 家庭\nmyRating:\ndesc: "多行\\n描述"\nscore: 8.5\n---\n',
+    );
+  });
+
+  it("keeps safe scalars plain and quotes empty strings", () => {
+    expect(serializeFrontmatter({ a: "0.5的男人", b: ["60分钟"] })).toBe(
+      "---\na: 0.5的男人\nb:\n  - 60分钟\n---\n",
+    );
+    expect(serializeFrontmatter({ a: "" })).toBe('---\na: ""\n---\n');
+  });
+});
+
+describe("itemFromNote", () => {
+  it("normalizes raw frontmatter values", () => {
+    const item = itemFromNote(
+      { path: "500-Template/teleplay/a.md", basename: "a" },
+      {
+        doubanId: 36247982,
+        title: "0.5的男人",
+        state: "collect",
+        myRating: "4",
+        startDate: "",
+        finishDate: "2026-12-01 00:00:00",
+        genre: "剧情",
+        country: ["日本"],
+        episode: "5",
+        score: "8.5",
+        aliases: ["x"],
+        tags: [],
+        url: "https://movie.douban.com/subject/36247982/",
+        createTime: "2026-06-06 09:25:41",
+        collectionDate: "2023-10-26",
+      },
+      "app://local/cover.jpg",
+    );
+
+    expect(item.path).toBe("500-Template/teleplay/a.md");
+    expect(item.basename).toBe("a");
+    expect(item.doubanId).toBe("36247982");
+    expect(item.title).toBe("0.5的男人");
+    expect(item.state).toBe("collect");
+    expect(item.myRating).toBe(4);
+    expect(item.startDate).toBeNull();
+    expect(item.finishDate).toBeNull();
+    expect(item.genres).toEqual(["剧情"]);
+    expect(item.countries).toEqual(["日本"]);
+    expect(item.episode).toBe(5);
+    expect(item.doubanScore).toBe(8.5);
+    expect(item.aliases).toEqual(["x"]);
+    expect(item.collectionDate).toBe("2023-10-26");
+    expect(item.createTime).toBe("2026-06-06 09:25:41");
+    expect(item.coverSrc).toBe("app://local/cover.jpg");
+    expect(item.url).toBe("https://movie.douban.com/subject/36247982/");
+  });
+
+  it("falls back safely for missing or invalid fields", () => {
+    const bare = itemFromNote({ path: "p/x.md", basename: "x" }, {}, null);
+    expect(bare.title).toBe("x");
+    expect(bare.state).toBeNull();
+    expect(bare.myRating).toBeNull();
+    expect(bare.episode).toBeNull();
+    expect(bare.doubanScore).toBeNull();
+    expect(bare.doubanId).toBeNull();
+    expect(bare.genres).toEqual([]);
+    expect(bare.countries).toEqual([]);
+    expect(bare.aliases).toEqual([]);
+    expect(bare.director).toEqual([]);
+    expect(bare.actor).toEqual([]);
+    expect(bare.startDate).toBeNull();
+    expect(bare.finishDate).toBeNull();
+    expect(bare.coverSrc).toBeNull();
+
+    const invalid = itemFromNote(
+      { path: "p/y.md", basename: "y" },
+      { title: "T", state: "watched", myRating: 9, episode: "0", score: "abc", startDate: "2023-02-30" },
+      null,
+    );
+    expect(invalid.state).toBeNull();
+    expect(invalid.myRating).toBeNull();
+    expect(invalid.episode).toBeNull();
+    expect(invalid.doubanScore).toBeNull();
+    expect(invalid.startDate).toBeNull();
+  });
+});
+
+describe("sameDoubanId", () => {
+  it("compares numeric and string ids as strings", () => {
+    expect(sameDoubanId(36247982, "36247982")).toBe(true);
+    expect(sameDoubanId("abc", "abc")).toBe(true);
+    expect(sameDoubanId(undefined, "1")).toBe(false);
+    expect(sameDoubanId(null, "1")).toBe(false);
+    expect(sameDoubanId("1", "2")).toBe(false);
+  });
+});
+
+const detail: DoubanSubjectDetail = {
+  doubanId: "36247982",
+  type: "tv",
+  title: "0.5的男人",
+  originalTitle: "0.5の男",
+  year: "2023",
+  score: 8.6,
+  genres: ["剧情", "家庭"],
+  datePublished: "2023-05-28",
+  director: ["冲田修一"],
+  actor: ["松田龙平"],
+  aliases: ["0.5 no Otoko"],
+  countries: ["日本"],
+  languages: ["日语"],
+  durations: ["60分钟"],
+  episodeCount: 5,
+  desc: "立花一家",
+  url: "https://movie.douban.com/subject/36247982/",
+  posterUrl: "https://img3.doubanio.com/x.jpg",
+};
+
+describe("buildImportedFields", () => {
+  it("builds the full frontmatter payload for a new teleplay note", () => {
+    const fields = buildImportedFields(detail, {
+      state: "do",
+      startDate: "2026-12-20",
+      finishDate: null,
+      createTime: "2026-12-20 08:00:00",
+    });
+    expect(fields).toEqual({
+      doubanId: "36247982",
+      title: "0.5的男人",
+      type: "teleplay",
+      score: 8.6,
+      scoreStar: "★★★★",
+      myRating: null,
+      myRatingStar: "",
+      originalTitle: "0.5の男",
+      genre: ["剧情", "家庭"],
+      datePublished: "2023-05-28",
+      director: ["冲田修一"],
+      actor: ["松田龙平"],
+      author: [],
+      tags: [],
+      state: "do",
+      url: "https://movie.douban.com/subject/36247982/",
+      aliases: ["0.5 no Otoko"],
+      country: ["日本"],
+      language: ["日语"],
+      IMDb: "",
+      time: "60分钟",
+      episode: 5,
+      startDate: "2026-12-20",
+      finishDate: null,
+      createTime: "2026-12-20 08:00:00",
+      collectionDate: "",
+      desc: "立花一家",
+    });
+  });
+});
+
+describe("buildNoteBody", () => {
+  it("embeds the cover with a relative path and keeps the Comment line", () => {
+    expect(buildNoteBody("../assets/0.5的男人.jpg")).toBe("![image](../assets/0.5的男人.jpg)\n\nComment: \n");
+    expect(buildNoteBody(null)).toBe("Comment: \n");
+  });
+});

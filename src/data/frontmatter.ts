@@ -1,0 +1,152 @@
+import type { DoubanSubjectDetail, TeleplayItem, TeleplayState } from "../types";
+import { normalizeDate, normalizeState, starsFromScore } from "./status";
+
+export type FrontmatterValue = string | number | string[] | null;
+
+const PLAIN_SCALAR_RE = /^[\p{L}\p{N}][\p{L}\p{N} ._()（）\-/·]*$/u;
+
+function serializeScalar(value: string | number): string {
+  if (typeof value === "number") return String(value);
+  if (value === "") return '""';
+  if (PLAIN_SCALAR_RE.test(value) && !value.endsWith(" ")) return value;
+  return JSON.stringify(value);
+}
+
+export function serializeFrontmatter(fields: Record<string, FrontmatterValue>): string {
+  const lines: string[] = [];
+  for (const [key, value] of Object.entries(fields)) {
+    if (value === null) {
+      lines.push(`${key}:`);
+    } else if (Array.isArray(value)) {
+      if (value.length === 0) {
+        lines.push(`${key}: []`);
+      } else {
+        lines.push(`${key}:`);
+        for (const entry of value) lines.push(`  - ${serializeScalar(entry)}`);
+      }
+    } else {
+      lines.push(`${key}: ${serializeScalar(value)}`);
+    }
+  }
+  return `---\n${lines.join("\n")}\n---\n`;
+}
+
+function strOrNull(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function stringArray(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value
+      .filter((x): x is string => typeof x === "string")
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0);
+  }
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? [trimmed] : [];
+  }
+  return [];
+}
+
+function numberOrNull(value: unknown, min: number, max: number): number | null {
+  let n: number;
+  if (typeof value === "number") {
+    n = value;
+  } else if (typeof value === "string" && /^\d+(\.\d+)?$/.test(value.trim())) {
+    n = Number(value.trim());
+  } else {
+    return null;
+  }
+  if (!Number.isFinite(n) || n < min || n > max) return null;
+  return n;
+}
+
+function integerOrNull(value: unknown, min: number, max: number): number | null {
+  const n = numberOrNull(value, min, max);
+  return n !== null && Number.isInteger(n) ? n : null;
+}
+
+export function sameDoubanId(a: unknown, b: string): boolean {
+  if (a === null || a === undefined) return false;
+  return String(a).trim() === b.trim();
+}
+
+export function itemFromNote(
+  file: { path: string; basename: string },
+  fm: Record<string, unknown>,
+  coverSrc: string | null,
+): TeleplayItem {
+  const doubanIdRaw = fm.doubanId;
+  const doubanId =
+    typeof doubanIdRaw === "string" || typeof doubanIdRaw === "number"
+      ? String(doubanIdRaw).trim() || null
+      : null;
+
+  return {
+    path: file.path,
+    basename: file.basename,
+    title: strOrNull(fm.title) ?? file.basename,
+    originalTitle: strOrNull(fm.originalTitle),
+    aliases: stringArray(fm.aliases),
+    doubanId,
+    url: strOrNull(fm.url),
+    state: normalizeState(fm.state),
+    startDate: normalizeDate(fm.startDate),
+    finishDate: normalizeDate(fm.finishDate),
+    myRating: integerOrNull(fm.myRating, 1, 5),
+    doubanScore: numberOrNull(fm.score, 0, 10),
+    episode: integerOrNull(fm.episode, 1, 100000),
+    genres: stringArray(fm.genre),
+    countries: stringArray(fm.country),
+    time: strOrNull(fm.time),
+    desc: strOrNull(fm.desc),
+    director: stringArray(fm.director),
+    actor: stringArray(fm.actor),
+    collectionDate: strOrNull(fm.collectionDate),
+    createTime: strOrNull(fm.createTime),
+    coverSrc,
+  };
+}
+
+export function buildImportedFields(
+  detail: DoubanSubjectDetail,
+  opts: { state: TeleplayState; startDate: string | null; finishDate: string | null; createTime: string },
+): Record<string, FrontmatterValue> {
+  return {
+    doubanId: detail.doubanId,
+    title: detail.title,
+    type: "teleplay",
+    score: detail.score,
+    scoreStar: starsFromScore(detail.score),
+    myRating: null,
+    myRatingStar: "",
+    originalTitle: detail.originalTitle,
+    genre: detail.genres,
+    datePublished: detail.datePublished,
+    director: detail.director,
+    actor: detail.actor,
+    author: [],
+    tags: [],
+    state: opts.state,
+    url: detail.url,
+    aliases: detail.aliases,
+    country: detail.countries,
+    language: detail.languages,
+    IMDb: "",
+    time: detail.durations.join(" / "),
+    episode: detail.episodeCount,
+    startDate: opts.startDate,
+    finishDate: opts.finishDate,
+    createTime: opts.createTime,
+    collectionDate: "",
+    desc: detail.desc,
+  };
+}
+
+export function buildNoteBody(coverRelPath: string | null): string {
+  if (coverRelPath) return `![image](${coverRelPath})\n\nComment: \n`;
+  return "Comment: \n";
+}
