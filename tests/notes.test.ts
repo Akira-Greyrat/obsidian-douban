@@ -169,6 +169,27 @@ describe("scanTeleplays", () => {
     expect(items[0].addedDate).toBe("2026-06-01");
   });
 
+  it("falls back to asset filename stem for notes without usable embeds", () => {
+    const fake = createFakeApp({
+      notes: [
+        { path: "500-Template/movie/三傻大闹宝莱坞_3.md", fm: { title: "三傻大闹宝莱坞", type: "movie" } },
+        { path: "500-Template/book/他人的脸.md", fm: { tags: ["books"] }, embeds: [{ link: "Template/assets/<% tp.file.title %>.jpg" }] },
+      ],
+      assets: ["500-Template/assets/三傻大闹宝莱坞_3.webp", "500-Template/assets/他人的脸.jpg"],
+    });
+    const items = scanTeleplays(fake.app as unknown as App, {
+      notesDir: "500-Template/teleplay",
+      movieDir: "500-Template/movie",
+      bookDir: "500-Template/book",
+      assetsDir: "500-Template/assets",
+    });
+    const byPath = Object.fromEntries(items.map((i) => [i.path, i]));
+    expect(byPath["500-Template/movie/三傻大闹宝莱坞_3.md"].coverSrc).toBe(
+      "app://local/500-Template/assets/三傻大闹宝莱坞_3.webp",
+    );
+    expect(byPath["500-Template/book/他人的脸.md"].coverSrc).toBe("app://local/500-Template/assets/他人的脸.jpg");
+  });
+
   it("leaves coverSrc null when no matching asset exists", () => {
     const fake = createFakeApp({
       notes: [{ path: "500-Template/teleplay/q.md", fm: { title: "Q" }, embeds: [{ link: "missing/x.jpg" }] }],

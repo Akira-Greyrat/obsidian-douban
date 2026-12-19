@@ -172,6 +172,31 @@ describe("importDoubanSubject", () => {
     expect(mockedFetch).not.toHaveBeenCalled();
   });
 
+  it("detects legacy books by title when the existing note has no doubanId", async () => {
+    const fake = createFakeApp({
+      notes: [{ path: "500-Template/book/砂女.md", fm: { tags: ["books"], author: ["安部公房"] } }],
+    });
+    mockedFetch.mockResolvedValue({
+      ...detail,
+      doubanId: "25885021",
+      category: "book",
+      type: "book",
+      title: "砂女",
+      author: ["安部公房"],
+      genres: [],
+      director: [],
+      actor: [],
+      episodeCount: null,
+      durations: [],
+    });
+
+    const res = await importDoubanSubject(fake.app as unknown as App, "25885021", opts);
+
+    expect(res).toEqual({ path: "500-Template/book/砂女.md", existed: true });
+    expect(mockedImage).not.toHaveBeenCalled();
+    expect(fake.created).toEqual([]);
+  });
+
   it("quotes numeric-looking titles in generated frontmatter", async () => {
     const fake = createFakeApp();
     mockedFetch.mockResolvedValue({ ...detail, doubanId: "1292052", title: "1917" });

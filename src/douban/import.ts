@@ -1,7 +1,7 @@
 import { App, TFile } from "obsidian";
 import type { MediaCategory, TeleplayState } from "../types";
 import { buildImportedFields, buildNoteBody, serializeFrontmatter } from "../data/frontmatter";
-import { ensureFolder, findNoteByDoubanId } from "../data/notes";
+import { ensureFolder, findNoteByDoubanId, findNoteByTitle } from "../data/notes";
 import { disambiguateFileName, normalizeVaultDir, relativeVaultPath, sanitizeFileName } from "../data/paths";
 import { applyStatusChange, todayIso } from "../data/status";
 import { downloadImage, fetchSubjectDetail } from "./client";
@@ -47,6 +47,11 @@ export async function importDoubanSubject(
   if (existing) return { path: existing.path, existed: true };
 
   const detail = await fetchSubjectDetail(doubanId, opts.cookie);
+  const targetDir = targetDirFor(detail.category, dirs);
+  if (detail.category === "book") {
+    const byTitle = findNoteByTitle(app, dirs.bookDir, detail.title);
+    if (byTitle) return { path: byTitle.path, existed: true };
+  }
   const today = todayIso();
   const status = applyStatusChange({ startDate: null, finishDate: null }, opts.defaultState, today);
 
@@ -63,7 +68,6 @@ export async function importDoubanSubject(
   const savedCover = cover ? await saveCover(app, assetsDir, safeTitle, detail.doubanId, cover) : null;
   const coverPath = savedCover?.path ?? null;
 
-  const targetDir = targetDirFor(detail.category, dirs);
   await ensureFolder(app, targetDir);
   const notePath = nextNotePath(app, targetDir, safeTitle, detail.doubanId);
 

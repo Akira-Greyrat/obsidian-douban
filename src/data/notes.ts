@@ -1,7 +1,7 @@
 import { App, TFile } from "obsidian";
 import type { TeleplayItem, TeleplayPatch } from "../types";
 import { itemFromNote, sameDoubanId } from "./frontmatter";
-import { normalizeVaultDir } from "./paths";
+import { normalizeVaultDir, sanitizeFileName } from "./paths";
 import { normalizeDate, starsFromRating, todayIso } from "./status";
 
 const IMAGE_EXT_RE = /\.(jpe?g|png|webp|gif|avif)$/i;
@@ -24,11 +24,12 @@ export function scanTeleplays(app: App, dirs: ScanDirs): TeleplayItem[] {
   const assetsDir = normalizeVaultDir(dirs.assetsDir);
   const assetPrefix = assetsDir ? `${assetsDir}/` : "";
   const assetByName = new Map<string, TFile>();
+  const assetByStem = new Map<string, TFile>();
   if (assetPrefix) {
     for (const file of app.vault.getFiles()) {
-      if (file.path.startsWith(assetPrefix) && !assetByName.has(file.name)) {
-        assetByName.set(file.name, file);
-      }
+      if (!file.path.startsWith(assetPrefix)) continue;
+      if (!assetByName.has(file.name)) assetByName.set(file.name, file);
+      if (!assetByStem.has(file.basename)) assetByStem.set(file.basename, file);
     }
   }
 
@@ -63,7 +64,15 @@ export function scanTeleplays(app: App, dirs: ScanDirs): TeleplayItem[] {
           if (asset) coverSrc = app.vault.adapter.getResourcePath(asset.path);
         }
 
+        if (!coverSrc) {
+          const byStem = assetByStem.get(file.basename);
+          if (byStem) coverSrc = app.vault.adapter.getResourcePath(byStem.path);
+        }
         const item = itemFromNote({ path: file.path, basename: file.basename }, fm as Record<string, unknown>, coverSrc, target.kind);
+        if (!item.coverSrc) {
+          const byTitle = assetByStem.get(item.title) ?? assetByStem.get(sanitizeFileName(item.title));
+          if (byTitle) item.coverSrc = app.vault.adapter.getResourcePath(byTitle.path);
+        }
         if (!item.addedDate && typeof file.stat?.ctime === "number") {
           item.addedDate = todayIso(new Date(file.stat.ctime));
         }
@@ -153,6 +162,21 @@ export async function updateTeleplay(app: App, path: string, patch: TeleplayPatc
       }
     }
   });
+}
+
+function normalizeTitleKey(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+export function findNoteByTitle(app: App, dir: string, title: string): TFile | null {
+  const target = normalizeTitleKey(title);
+  if (!target) return null;
+  for (const file of notesInDir(app, dir)) {
+    const fm = app.metadataCache.getFileCache(file)?.frontmatter;
+    const fmTitle = typeof fm?.title === "string" ? fm.title : "";
+    if (normalizeTitleKey(fmTitle) === target || normalizeTitleKey(file.basename) === target) return file;
+  }
+  return null;
 }
 
 export function findNoteByDoubanId(app: App, dirs: string[], doubanId: string): TFile | null {
