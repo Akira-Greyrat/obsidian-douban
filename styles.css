@@ -1647,3 +1647,38 @@ to {
   color: var(--text-normal);
   font-weight: 600;
 }
+
+/* ---------- unified control corners (match segmented control / inputs in detail) ---------- */
+
+.dt-app .dt-btn,
+.dt-app .dt-step-btn,
+.dt-app .dt-date-input,
+.dt-app .dt-progress-input,
+.dt-app .dt-clear-btn,
+.dt-app .dt-select-option,
+.dt-app .dt-drawer-close,
+.dt-app .dt-modal-close {
+  border-radius: 10px;
+}
+
+.dt-app .dt-seg {
+  border-radius: 12px;
+}
+
+.dt-app .dt-seg-btn {
+  border-radius: 9px;
+}
+
+.douban-tracker-settings .dt-setting-input,
+.douban-tracker-settings .dt-setting-textarea,
+.douban-tracker-settings.douban-tracker-settings .dt-setting-card textarea.dt-setting-textarea {
+  border-radius: 10px;
+}
+
+.douban-tracker-settings .dt-settings-seg {
+  border-radius: 12px;
+}
+
+.douban-tracker-settings .dt-settings-seg .dt-settings-seg-btn {
+  border-radius: 9px;
+}
