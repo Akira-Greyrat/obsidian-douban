@@ -9,6 +9,7 @@
     type SortKey,
     type StateFilter,
   } from "../data/filters";
+  import SelectMenu from "./SelectMenu.svelte";
 
   let {
     filter,
@@ -97,37 +98,27 @@
       {/each}
     </div>
     <div class="dt-toolbar-spacer"></div>
-    <select
-      class="dt-select"
-      aria-label="类型"
+    <SelectMenu
+      label="类型"
+      width="108px"
       value={filter.genre ?? ""}
-      onchange={(e) => onchange({ genre: e.currentTarget.value || null })}
-    >
-      <option value="">全部类型</option>
-      {#each facets.genres as g (g)}
-        <option value={g}>{g}</option>
-      {/each}
-    </select>
-    <select
-      class="dt-select"
-      aria-label="国家/地区"
+      options={[{ value: "", label: "全部类型" }, ...facets.genres.map((g) => ({ value: g, label: g }))]}
+      onchange={(v) => onchange({ genre: v || null })}
+    />
+    <SelectMenu
+      label="国家/地区"
+      width="108px"
       value={filter.country ?? ""}
-      onchange={(e) => onchange({ country: e.currentTarget.value || null })}
-    >
-      <option value="">全部国家</option>
-      {#each facets.countries as c (c)}
-        <option value={c}>{c}</option>
-      {/each}
-    </select>
-    <select
-      class="dt-select"
-      aria-label="排序"
+      options={[{ value: "", label: "全部国家" }, ...facets.countries.map((c) => ({ value: c, label: c }))]}
+      onchange={(v) => onchange({ country: v || null })}
+    />
+    <SelectMenu
+      label="排序"
+      width="156px"
+      align="right"
       value={currentSort}
-      onchange={(e) => changeSort(e.currentTarget.value)}
-    >
-      {#each sortOptions as opt (opt.value)}
-        <option value={opt.value}>{opt.label}</option>
-      {/each}
-    </select>
+      options={sortOptions}
+      onchange={changeSort}
+    />
   </div>
 </div>

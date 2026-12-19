@@ -29,7 +29,11 @@
 <div class="dt-overlay">
   <button type="button" class="dt-overlay-backdrop" aria-label="关闭详情" onclick={onClose}></button>
   <div class="dt-drawer" role="dialog" aria-modal="true" aria-label={item.title}>
-    <button type="button" class="dt-drawer-close" aria-label="关闭" onclick={onClose}>×</button>
+    <button type="button" class="dt-drawer-close" aria-label="关闭" onclick={onClose}>
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </button>
 
     <div class="dt-detail-head">
       <div class="dt-detail-cover">

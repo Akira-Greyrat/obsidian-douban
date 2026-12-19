@@ -1138,3 +1138,206 @@ to {
 .dt-app .dt-result-group .dt-result-list {
   gap: 2px;
 }
+
+/* ---------- custom select menu ---------- */
+
+.dt-app .dt-select-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.dt-app .dt-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px 0 12px;
+  margin: 0;
+  border: 1px solid var(--dt-border);
+  border-radius: 999px;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.dt-app .dt-select-trigger:hover {
+  background: var(--background-modifier-hover);
+  border-color: color-mix(in srgb, var(--interactive-accent) 35%, var(--dt-border));
+  color: var(--text-normal);
+}
+
+.dt-app .dt-select-trigger:focus-visible {
+  outline: none;
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 25%, transparent);
+}
+
+.dt-app .dt-select-trigger[aria-expanded="true"] {
+  border-color: var(--interactive-accent);
+  background: var(--background-primary);
+}
+
+.dt-app .dt-select-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dt-app .dt-select-chevron {
+  flex: none;
+  color: var(--dt-muted);
+  transition: transform 160ms ease;
+}
+
+.dt-app .dt-select-trigger[aria-expanded="true"] .dt-select-chevron {
+  transform: rotate(180deg);
+  color: var(--interactive-accent);
+}
+
+.dt-app .dt-select-menu-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 100%;
+  max-height: 280px;
+  margin: 0;
+  padding: 5px;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--background-primary);
+  border: 1px solid var(--dt-border);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.08);
+  animation: dt-pop-in 130ms ease both;
+}
+
+.dt-app .dt-select-menu-list.right {
+  left: auto;
+  right: 0;
+}
+
+.dt-app .dt-select-menu-list li {
+  margin: 0;
+  padding: 0;
+}
+
+.dt-app .dt-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: 7px 10px;
+  margin: 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-normal);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.dt-app .dt-select-option:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+  transform: none;
+  filter: none;
+}
+
+.dt-app .dt-select-option.selected {
+  background: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+  color: var(--interactive-accent);
+  font-weight: 600;
+}
+
+.dt-app .dt-select-check {
+  flex: none;
+  color: var(--interactive-accent);
+}
+
+.dt-app .dt-select-option:focus-visible {
+  outline: none;
+  background: var(--background-modifier-hover);
+}
+
+@keyframes dt-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ---------- flat icon close buttons ---------- */
+
+.dt-app .dt-modal-close,
+.dt-app .dt-drawer-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--dt-muted);
+  line-height: 1;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.dt-app .dt-modal-close:hover,
+.dt-app .dt-drawer-close:hover {
+  border: none;
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.dt-app .dt-modal-close:focus-visible,
+.dt-app .dt-drawer-close:focus-visible {
+  outline: none;
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 25%, transparent);
+}
+
+.dt-app .dt-modal-close svg,
+.dt-app .dt-drawer-close svg {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dt-app .dt-select-menu-list {
+    animation: none;
+  }
+  .dt-app .dt-select-trigger,
+  .dt-app .dt-select-chevron,
+  .dt-app .dt-select-option {
+    transition: none;
+  }
+}

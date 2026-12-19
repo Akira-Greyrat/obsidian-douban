@@ -99,7 +99,11 @@
   <div class="dt-modal" role="dialog" aria-modal="true" aria-label="从豆瓣添加">
     <div class="dt-modal-head">
       <h2 class="dt-modal-title">从豆瓣添加</h2>
-      <button type="button" class="dt-modal-close" aria-label="关闭" onclick={onClose}>×</button>
+      <button type="button" class="dt-modal-close" aria-label="关闭" onclick={onClose}>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
     </div>
 
     <div class="dt-import-search">
