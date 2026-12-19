@@ -74,11 +74,6 @@
             onclick={() => choose(opt.value)}
           >
             <span class="dt-select-option-label">{opt.label}</span>
-            {#if opt.value === value}
-              <svg class="dt-select-check" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            {/if}
           </button>
         </li>
       {/each}

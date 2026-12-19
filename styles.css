@@ -1605,3 +1605,45 @@ to {
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
 }
+
+/* chip-style popover for long option lists (genre / country / sort) */
+.dt-app .dt-select-menu-list {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  max-width: 360px;
+  min-width: 0;
+  padding: 9px;
+  border-radius: 14px;
+}
+
+.dt-app .dt-select-menu-list.right {
+  left: auto;
+  right: 0;
+}
+
+.dt-app .dt-select-option {
+  width: auto;
+  height: auto;
+  padding: 7px 11px;
+  border: 1.5px solid transparent;
+  border-radius: 9px;
+  gap: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.dt-app .dt-select-option:hover {
+  background: var(--background-modifier-hover);
+}
+
+.dt-app .dt-select-option.selected {
+  border-color: var(--interactive-accent);
+  background: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
+  color: var(--text-normal);
+  font-weight: 600;
+}
