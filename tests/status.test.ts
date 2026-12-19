@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   STATE_LABELS,
   applyStatusChange,
+  applyStatusChangeIfChanged,
   isValidIsoDate,
   normalizeDate,
   normalizeState,
@@ -76,6 +77,23 @@ describe("applyStatusChange", () => {
       startDate: "2026-01-01",
       finishDate: null,
     });
+  });
+});
+
+describe("applyStatusChangeIfChanged", () => {
+  it("returns null when clicking the current state, even with empty dates", () => {
+    expect(
+      applyStatusChangeIfChanged({ state: "collect", startDate: null, finishDate: null }, "collect", "2026-12-20"),
+    ).toBeNull();
+    expect(applyStatusChangeIfChanged({ state: "do", startDate: "2026-01-01", finishDate: null }, "do", "2026-12-20")).toBeNull();
+  });
+  it("fills dates only when the state actually changes", () => {
+    expect(
+      applyStatusChangeIfChanged({ state: "collect", startDate: null, finishDate: null }, "do", "2026-12-20"),
+    ).toEqual({ state: "do", startDate: "2026-12-20", finishDate: null });
+    expect(
+      applyStatusChangeIfChanged({ state: null, startDate: null, finishDate: null }, "wish", "2026-12-20"),
+    ).toEqual({ state: "wish", startDate: null, finishDate: null });
   });
 });
 

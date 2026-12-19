@@ -47,6 +47,15 @@ export function applyStatusChange(
   return { state: next, startDate, finishDate };
 }
 
+export function applyStatusChangeIfChanged(
+  current: { state: TeleplayState | null; startDate: string | null; finishDate: string | null },
+  next: TeleplayState,
+  today: string,
+): { state: TeleplayState; startDate: string | null; finishDate: string | null } | null {
+  if (current.state === next) return null;
+  return applyStatusChange(current, next, today);
+}
+
 export function starsFromRating(rating: number | null): string {
   if (rating === null || !Number.isFinite(rating) || rating < 1) return "";
   const count = Math.min(5, Math.round(rating));

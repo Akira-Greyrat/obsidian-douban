@@ -4,11 +4,12 @@ import { normalizeDate, normalizeState, starsFromScore } from "./status";
 export type FrontmatterValue = string | number | string[] | null;
 
 const PLAIN_SCALAR_RE = /^[\p{L}\p{N}][\p{L}\p{N} ._()（）\-/·]*$/u;
+const NON_STRING_SCALAR_RE = /^(?:[-+]?(?:\d+\.?\d*|\.\d+)|true|false|null|~|yes|no|on|off|\d{4}-\d{2}-\d{2}.*)$/i;
 
 function serializeScalar(value: string | number): string {
   if (typeof value === "number") return String(value);
   if (value === "") return '""';
-  if (PLAIN_SCALAR_RE.test(value) && !value.endsWith(" ")) return value;
+  if (PLAIN_SCALAR_RE.test(value) && !value.endsWith(" ") && !NON_STRING_SCALAR_RE.test(value)) return value;
   return JSON.stringify(value);
 }
 
@@ -148,6 +149,10 @@ export function buildImportedFields(
 }
 
 export function buildNoteBody(coverRelPath: string | null): string {
-  if (coverRelPath) return `![image](${coverRelPath})\n\nComment: \n`;
-  return "Comment: \n";
+  if (!coverRelPath) return "Comment: \n";
+  const encoded = coverRelPath
+    .split("/")
+    .map((segment) => (segment === "." || segment === ".." ? segment : encodeURIComponent(segment)))
+    .join("/");
+  return `![image](${encoded})\n\nComment: \n`;
 }

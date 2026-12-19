@@ -13,7 +13,7 @@
   } from "../data/filters";
   import { scanTeleplays, updateTeleplay } from "../data/notes";
   import { importDoubanSubject, type ImportOptions } from "../douban/import";
-  import { applyStatusChange, isValidIsoDate, todayIso } from "../data/status";
+  import { applyStatusChangeIfChanged, isValidIsoDate, todayIso } from "../data/status";
   import Toolbar from "./Toolbar.svelte";
   import Card from "./Card.svelte";
   import DetailPanel from "./DetailPanel.svelte";
@@ -91,13 +91,15 @@
     try {
       let finalPatch: TeleplayPatch = { ...patch };
       if (patch.state !== undefined) {
-        const changed = applyStatusChange(item, patch.state, todayIso());
-        finalPatch = {
-          ...finalPatch,
-          state: changed.state,
-          startDate: changed.startDate,
-          finishDate: changed.finishDate,
-        };
+        const changed = applyStatusChangeIfChanged(item, patch.state, todayIso());
+        if (changed) {
+          finalPatch = {
+            ...finalPatch,
+            state: changed.state,
+            startDate: changed.startDate,
+            finishDate: changed.finishDate,
+          };
+        }
       }
       if (finalPatch.startDate && !isValidIsoDate(finalPatch.startDate)) {
         new Notice("日期格式不正确");

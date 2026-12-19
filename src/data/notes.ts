@@ -36,7 +36,13 @@ export function scanTeleplays(app: App, dirs: { notesDir: string; assetsDir: str
       let coverSrc: string | null = null;
       const embed = cache?.embeds?.find((entry) => IMAGE_EXT_RE.test(entry.link));
       if (embed) {
-        const name = embed.link.split("/").pop() ?? "";
+        const rawName = embed.link.split("/").pop() ?? "";
+        let name = rawName;
+        try {
+          name = decodeURIComponent(rawName);
+        } catch {
+          // keep the raw name if it is not valid percent-encoding
+        }
         const asset = name ? assetByName.get(name) : undefined;
         if (asset) coverSrc = app.vault.adapter.getResourcePath(asset.path);
       }

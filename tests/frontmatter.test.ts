@@ -30,6 +30,12 @@ describe("serializeFrontmatter", () => {
     );
     expect(serializeFrontmatter({ a: "" })).toBe('---\na: ""\n---\n');
   });
+
+  it("quotes strings that YAML would parse as numbers, booleans or dates", () => {
+    expect(serializeFrontmatter({ title: "1917", flag: "true", datePublished: "2023-05-28" })).toBe(
+      '---\ntitle: "1917"\nflag: "true"\ndatePublished: "2023-05-28"\n---\n',
+    );
+  });
 });
 
 describe("itemFromNote", () => {
@@ -179,8 +185,13 @@ describe("buildImportedFields", () => {
 });
 
 describe("buildNoteBody", () => {
-  it("embeds the cover with a relative path and keeps the Comment line", () => {
-    expect(buildNoteBody("../assets/0.5的男人.jpg")).toBe("![image](../assets/0.5的男人.jpg)\n\nComment: \n");
+  it("embeds the cover with a percent-encoded relative path and keeps the Comment line", () => {
+    expect(buildNoteBody("../assets/0.5的男人.jpg")).toBe(
+      "![image](../assets/0.5%E7%9A%84%E7%94%B7%E4%BA%BA.jpg)\n\nComment: \n",
+    );
+    expect(buildNoteBody("../assets/9号秘事 第一季 #1.jpg")).toBe(
+      "![image](../assets/9%E5%8F%B7%E7%A7%98%E4%BA%8B%20%E7%AC%AC%E4%B8%80%E5%AD%A3%20%231.jpg)\n\nComment: \n",
+    );
     expect(buildNoteBody(null)).toBe("Comment: \n");
   });
 });
