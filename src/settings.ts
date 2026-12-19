@@ -22,6 +22,8 @@ export const DEFAULT_SETTINGS: DoubanTrackerSettings = {
   defaultState: "wish",
 };
 
+const STATE_ORDER: TeleplayState[] = ["wish", "do", "collect"];
+
 export class DoubanTrackerSettingTab extends PluginSettingTab {
   constructor(app: App, private plugin: DoubanTrackerPlugin) {
     super(app, plugin);
@@ -30,91 +32,85 @@ export class DoubanTrackerSettingTab extends PluginSettingTab {
   display(): void {
     const { containerEl } = this;
     containerEl.empty();
+    containerEl.addClass("douban-tracker-settings");
 
-    new Setting(containerEl)
-      .setName("剧集 / 动漫目录")
-      .setDesc("剧集和动漫笔记所在的库内目录。")
-      .addText((text) =>
-        text
-          .setPlaceholder(DEFAULT_SETTINGS.notesDir)
-          .setValue(this.plugin.settings.notesDir)
-          .onChange(async (value) => {
-            const dir = normalizeVaultDir(value);
-            if (!dir) return;
-            this.plugin.settings.notesDir = dir;
-            await this.plugin.saveSettings();
-          }),
-      );
-
-    new Setting(containerEl)
-      .setName("电影目录")
-      .setDesc("电影笔记所在的库内目录。")
-      .addText((text) =>
-        text
-          .setPlaceholder(DEFAULT_SETTINGS.movieDir)
-          .setValue(this.plugin.settings.movieDir)
-          .onChange(async (value) => {
-            const dir = normalizeVaultDir(value);
-            if (!dir) return;
-            this.plugin.settings.movieDir = dir;
-            await this.plugin.saveSettings();
-          }),
-      );
-
-    new Setting(containerEl)
-      .setName("书籍目录")
-      .setDesc("书籍笔记所在的库内目录。")
-      .addText((text) =>
-        text
-          .setPlaceholder(DEFAULT_SETTINGS.bookDir)
-          .setValue(this.plugin.settings.bookDir)
-          .onChange(async (value) => {
-            const dir = normalizeVaultDir(value);
-            if (!dir) return;
-            this.plugin.settings.bookDir = dir;
-            await this.plugin.saveSettings();
-          }),
-      );
-
-    new Setting(containerEl)
-      .setName("封面资源目录")
-      .setDesc("封面图片所在的库内目录，导入新条目时封面会保存到这里。")
-      .addText((text) =>
-        text
-          .setPlaceholder(DEFAULT_SETTINGS.assetsDir)
-          .setValue(this.plugin.settings.assetsDir)
-          .onChange(async (value) => {
-            const dir = normalizeVaultDir(value);
-            if (!dir) return;
-            this.plugin.settings.assetsDir = dir;
-            await this.plugin.saveSettings();
-          }),
-      );
+    this.addDirSetting(containerEl, "剧集 / 动漫目录", "剧集和动漫笔记所在的库内目录。", "notesDir", DEFAULT_SETTINGS.notesDir);
+    this.addDirSetting(containerEl, "电影目录", "电影笔记所在的库内目录。", "movieDir", DEFAULT_SETTINGS.movieDir);
+    this.addDirSetting(containerEl, "书籍目录", "书籍笔记所在的库内目录。", "bookDir", DEFAULT_SETTINGS.bookDir);
+    this.addDirSetting(containerEl, "封面资源目录", "封面图片所在的库内目录，导入新条目时封面会保存到这里。", "assetsDir", DEFAULT_SETTINGS.assetsDir);
 
     new Setting(containerEl)
       .setName("豆瓣 Cookie")
       .setDesc("可选；仅当豆瓣接口要求验证时填写，只保存在本机插件数据里。")
-      .addTextArea((area) =>
+      .setClass("dt-setting-row dt-setting-textarea-row")
+      .addTextArea((area) => {
         area
           .setPlaceholder("留空即可")
           .setValue(this.plugin.settings.cookie)
           .onChange(async (value) => {
             this.plugin.settings.cookie = value.trim();
             await this.plugin.saveSettings();
-          }),
-      );
+          });
+        area.inputEl.addClass("dt-setting-textarea");
+        area.inputEl.rows = 3;
+        area.inputEl.spellcheck = false;
+      });
 
-    new Setting(containerEl)
+    const stateSetting = new Setting(containerEl)
       .setName("默认状态")
       .setDesc("从豆瓣导入新条目时使用的状态。")
-      .addDropdown((dropdown) =>
-        dropdown
-          .addOptions(STATE_LABELS)
-          .setValue(this.plugin.settings.defaultState)
+      .setClass("dt-setting-row dt-setting-seg-row");
+
+    const group = stateSetting.controlEl.createDiv({
+      cls: "dt-settings-seg",
+      attr: { role: "group", "aria-label": "默认状态" },
+    });
+    const buttons = new Map<TeleplayState, HTMLButtonElement>();
+    const syncButtons = (): void => {
+      for (const [key, btn] of buttons) {
+        const active = this.plugin.settings.defaultState === key;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      }
+    };
+    for (const state of STATE_ORDER) {
+      const button = group.createEl("button", {
+        cls: "dt-settings-seg-btn",
+        text: STATE_LABELS[state],
+        attr: { type: "button" },
+      });
+      button.addEventListener("click", async () => {
+        this.plugin.settings.defaultState = state;
+        await this.plugin.saveSettings();
+        syncButtons();
+      });
+      buttons.set(state, button);
+    }
+    syncButtons();
+  }
+
+  private addDirSetting(
+    containerEl: HTMLElement,
+    name: string,
+    desc: string,
+    key: "notesDir" | "movieDir" | "bookDir" | "assetsDir",
+    placeholder: string,
+  ): void {
+    new Setting(containerEl)
+      .setName(name)
+      .setDesc(desc)
+      .setClass("dt-setting-row")
+      .addText((text) => {
+        text
+          .setPlaceholder(placeholder)
+          .setValue(this.plugin.settings[key])
           .onChange(async (value) => {
-            this.plugin.settings.defaultState = value as TeleplayState;
+            const dir = normalizeVaultDir(value);
+            if (!dir) return;
+            this.plugin.settings[key] = dir;
             await this.plugin.saveSettings();
-          }),
-      );
+          });
+        text.inputEl.addClass("dt-setting-input");
+      });
   }
 }
