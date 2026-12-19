@@ -1716,3 +1716,10 @@ to {
 .dt-app .dt-import-submit {
   border-radius: 10px;
 }
+
+/* import modal search grows to fill the modal row */
+.dt-app .dt-import-input {
+  flex: 1 1 auto;
+  width: auto;
+  max-width: none;
+}
