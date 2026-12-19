@@ -1,0 +1,141 @@
+import { describe, expect, it } from "vitest";
+import type { TeleplayItem } from "../src/types";
+import {
+  DEFAULT_FILTER,
+  applyFilterState,
+  collectFacets,
+  countByState,
+  filterItems,
+  sortItems,
+} from "../src/data/filters";
+
+function item(partial: Partial<TeleplayItem>): TeleplayItem {
+  return {
+    path: "500-Template/teleplay/x.md",
+    basename: "x",
+    title: "x",
+    originalTitle: null,
+    aliases: [],
+    doubanId: null,
+    url: null,
+    state: null,
+    startDate: null,
+    finishDate: null,
+    myRating: null,
+    doubanScore: null,
+    episode: null,
+    genres: [],
+    countries: [],
+    time: null,
+    desc: null,
+    director: [],
+    actor: [],
+    collectionDate: null,
+    createTime: null,
+    coverSrc: null,
+    ...partial,
+  };
+}
+
+const a = item({
+  path: "a",
+  title: "孤独摇滚！",
+  originalTitle: "ぼっち・ざ・ろっく！",
+  aliases: ["Bocchi"],
+  state: "collect",
+  startDate: "2026-01-01",
+  finishDate: "2026-03-01",
+  myRating: 5,
+  genres: ["动画", "音乐"],
+  countries: ["日本"],
+  createTime: "2026-03-02 10:00:00",
+});
+const b = item({
+  path: "b",
+  title: "0.5的男人",
+  originalTitle: "0.5の男",
+  state: "do",
+  startDate: "2026-12-01",
+  genres: ["剧情"],
+  countries: ["日本"],
+  createTime: "2026-12-02 10:00:00",
+});
+const c = item({
+  path: "c",
+  title: "漫长的季节",
+  state: "wish",
+  genres: ["剧情", "悬疑"],
+  countries: ["中国大陆"],
+  createTime: "2026-12-03 10:00:00",
+});
+const d = item({ path: "d", title: "未分类条目", state: null, genres: ["剧情"] });
+
+const data = [a, b, c, d];
+const paths = (items: TeleplayItem[]) => items.map((x) => x.path);
+
+describe("filterItems", () => {
+  it("matches aliases case-insensitively", () => {
+    expect(paths(filterItems(data, { ...DEFAULT_FILTER, query: "bocchi" }))).toEqual(["a"]);
+  });
+  it("matches titles by substring, including dotted titles", () => {
+    expect(paths(filterItems(data, { ...DEFAULT_FILTER, query: "0.5" }))).toEqual(["b"]);
+    expect(paths(filterItems(data, { ...DEFAULT_FILTER, query: "摇滚" }))).toEqual(["a"]);
+  });
+  it("treats blank query as no filter", () => {
+    expect(filterItems(data, { ...DEFAULT_FILTER, query: "   " })).toHaveLength(4);
+  });
+  it("does not search genre text", () => {
+    expect(filterItems(data, { ...DEFAULT_FILTER, query: "剧情" })).toEqual([]);
+  });
+  it("filters by state", () => {
+    expect(paths(filterItems(data, { ...DEFAULT_FILTER, state: "do" }))).toEqual(["b"]);
+    expect(filterItems(data, { ...DEFAULT_FILTER, state: "all" })).toHaveLength(4);
+  });
+  it("filters by genre and country", () => {
+    expect(paths(filterItems(data, { ...DEFAULT_FILTER, genre: "剧情" }))).toEqual(["b", "c", "d"]);
+    expect(paths(filterItems(data, { ...DEFAULT_FILTER, country: "日本" }))).toEqual(["a", "b"]);
+  });
+});
+
+describe("sortItems", () => {
+  it("sorts by startDate with missing values last in both directions", () => {
+    expect(paths(sortItems(data, "startDate", "desc"))).toEqual(["b", "a", "c", "d"]);
+    expect(paths(sortItems(data, "startDate", "asc"))).toEqual(["a", "b", "c", "d"]);
+  });
+  it("sorts by myRating with missing values last", () => {
+    expect(paths(sortItems(data, "myRating", "desc"))[0]).toBe("a");
+    expect(paths(sortItems(data, "myRating", "desc")).slice(1)).toEqual(["b", "c", "d"]);
+  });
+  it("sorts titles ascending, digits before Chinese", () => {
+    expect(paths(sortItems(data, "title", "asc"))[0]).toBe("b");
+  });
+});
+
+describe("applyFilterState", () => {
+  it("does not mutate the input array", () => {
+    const before = paths(data);
+    applyFilterState(data, { ...DEFAULT_FILTER, state: "do" });
+    expect(paths(data)).toEqual(before);
+  });
+});
+
+describe("countByState", () => {
+  it("counts each state and the total", () => {
+    expect(countByState(data)).toEqual({ all: 4, wish: 1, do: 1, collect: 1 });
+  });
+});
+
+describe("collectFacets", () => {
+  const facets = collectFacets(data);
+  const zh = (x: string, y: string) => x.localeCompare(y, "zh-Hans-CN");
+  it("collects unique sorted genres", () => {
+    expect(facets.genres).toHaveLength(4);
+    expect([...facets.genres].sort()).toEqual(["动画", "剧情", "悬疑", "音乐"].sort());
+    expect(facets.genres).toEqual(["动画", "剧情", "悬疑", "音乐"].sort(zh));
+  });
+  it("collects unique sorted countries", () => {
+    expect(facets.countries).toHaveLength(2);
+    expect([...facets.countries].sort()).toEqual(["日本", "中国大陆"].sort());
+    expect(facets.countries).toEqual(["日本", "中国大陆"].sort(zh));
+  });
+});
