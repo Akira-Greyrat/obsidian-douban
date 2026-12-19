@@ -1,6 +1,6 @@
 import { requestUrl } from "obsidian";
 import type { DoubanSearchResult, DoubanSubjectDetail } from "../types";
-import { mapRexxarSubject, parseSearchResults } from "./parse";
+import { mapRexxarSubject, parseRexxarSearch, parseSearchResults } from "./parse";
 
 const MOBILE_UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
@@ -18,13 +18,31 @@ function buildHeaders(cookie: string): Record<string, string> {
 }
 
 export async function searchDouban(query: string, cookie: string): Promise<DoubanSearchResult[]> {
-  const url = `https://movie.douban.com/j/subject_suggest?q=${encodeURIComponent(query)}`;
+  const headers = buildHeaders(cookie);
+  let primaryError: unknown = null;
+
+  // Primary: mobile search (covers titles the suggest endpoint misses, e.g. 「超时空」).
   try {
-    const resp = await requestUrl({ url, headers: buildHeaders(cookie), throw: false });
+    const url = `https://m.douban.com/rexxar/api/v2/search?q=${encodeURIComponent(query)}&type=movie&for_mobile=1`;
+    const resp = await requestUrl({ url, headers, throw: false });
+    if (resp.status >= 200 && resp.status < 300) {
+      const results = parseRexxarSearch(JSON.parse(resp.text));
+      if (results.length > 0) return results;
+    } else {
+      primaryError = new Error(`HTTP ${resp.status}`);
+    }
+  } catch (e) {
+    primaryError = e;
+  }
+
+  // Fallback: subject_suggest JSON endpoint.
+  try {
+    const url = `https://movie.douban.com/j/subject_suggest?q=${encodeURIComponent(query)}`;
+    const resp = await requestUrl({ url, headers, throw: false });
     if (resp.status < 200 || resp.status >= 300) throw new Error(`HTTP ${resp.status}`);
     return parseSearchResults(JSON.parse(resp.text));
   } catch (e) {
-    throw new Error("搜索豆瓣失败，请稍后再试", { cause: e });
+    throw new Error("搜索豆瓣失败，请稍后再试", { cause: primaryError ?? e });
   }
 }
 

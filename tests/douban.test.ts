@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapRexxarSubject, parseDoubanInput, parseSearchResults } from "../src/douban/parse";
+import { mapRexxarSubject, parseDoubanInput, parseRexxarSearch, parseSearchResults } from "../src/douban/parse";
 
 describe("parseSearchResults", () => {
   const raw = [
@@ -34,6 +34,77 @@ describe("parseSearchResults", () => {
     expect(parseSearchResults(null)).toEqual([]);
     expect(parseSearchResults({ error: "rate limit" })).toEqual([]);
     expect(parseSearchResults([{ id: 1 }])).toEqual([]);
+  });
+});
+
+describe("parseRexxarSearch", () => {
+  const raw = {
+    banned: "",
+    subjects: {
+      items: [
+        {
+          layout: "subject",
+          target_type: "movie",
+          type_name: "电影",
+          target: {
+            id: "1295647",
+            title: "超时空接触",
+            year: "1997",
+            cover_url: "https://qnmob3-sign.doubanio.com/view/photo/large/public/p453499268.jpg",
+            card_subtitle: "美国 / 剧情 科幻 悬疑 惊悚 / 罗伯特·泽米吉斯 / 朱迪·福斯特 吉娜·马隆",
+            rating: { value: 8.4 },
+          },
+        },
+        {
+          layout: "subject",
+          target_type: "tv",
+          type_name: "电视剧",
+          target: {
+            id: "37825206",
+            title: "超时空辉夜姬！",
+            year: "2026",
+            cover_url: "https://qnmob3-sign.doubanio.com/view/photo/large/public/p2928772586.jpg",
+            card_subtitle: "日本 / 剧情 科幻 动画 音乐 奇幻 / 山下清悟 / 夏吉优子 永濑安奈",
+          },
+        },
+        {
+          layout: "subject",
+          target_type: "book",
+          type_name: "图书",
+          target: { id: "37286053", title: "某本书", year: "2024", card_subtitle: "作者 / 2024" },
+        },
+      ],
+    },
+    contents: { count: 10, items: [] },
+  };
+
+  it("maps movie/tv subjects and drops books", () => {
+    expect(parseRexxarSearch(raw)).toEqual([
+      {
+        id: "1295647",
+        title: "超时空接触",
+        subtitle: "美国 / 剧情 科幻 悬疑 惊悚 / 罗伯特·泽米吉斯 / 朱迪·福斯特 吉娜·马隆",
+        year: "1997",
+        episode: null,
+        poster: "https://qnmob3-sign.doubanio.com/view/photo/large/public/p453499268.jpg",
+        url: "https://movie.douban.com/subject/1295647/",
+      },
+      {
+        id: "37825206",
+        title: "超时空辉夜姬！",
+        subtitle: "日本 / 剧情 科幻 动画 音乐 奇幻 / 山下清悟 / 夏吉优子 永濑安奈",
+        year: "2026",
+        episode: null,
+        poster: "https://qnmob3-sign.doubanio.com/view/photo/large/public/p2928772586.jpg",
+        url: "https://movie.douban.com/subject/37825206/",
+      },
+    ]);
+  });
+
+  it("returns [] for malformed payloads", () => {
+    expect(parseRexxarSearch(null)).toEqual([]);
+    expect(parseRexxarSearch({ subjects: {} })).toEqual([]);
+    expect(parseRexxarSearch({ subjects: { items: [{ target_type: "movie" }] } })).toEqual([]);
   });
 });
 

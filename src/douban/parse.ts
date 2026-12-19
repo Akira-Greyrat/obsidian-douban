@@ -41,6 +41,33 @@ export function parseSearchResults(raw: unknown): DoubanSearchResult[] {
   return results;
 }
 
+export function parseRexxarSearch(raw: unknown): DoubanSearchResult[] {
+  if (!isRecord(raw)) return [];
+  const subjects = isRecord(raw.subjects) ? raw.subjects : null;
+  const items = subjects && Array.isArray(subjects.items) ? subjects.items : [];
+  const results: DoubanSearchResult[] = [];
+  for (const entry of items) {
+    if (!isRecord(entry)) continue;
+    if (entry.target_type !== "movie" && entry.target_type !== "tv") continue;
+    const target = isRecord(entry.target) ? entry.target : null;
+    if (!target) continue;
+    const idRaw = typeof target.id === "number" ? String(target.id) : target.id;
+    const id = asString(idRaw);
+    const title = asString(target.title);
+    if (!id || !title) continue;
+    results.push({
+      id,
+      title,
+      subtitle: asString(target.card_subtitle),
+      year: asString(target.year),
+      episode: null,
+      poster: asString(target.cover_url),
+      url: `https://movie.douban.com/subject/${id}/`,
+    });
+  }
+  return results;
+}
+
 export function mapRexxarSubject(raw: unknown): DoubanSubjectDetail {
   if (!isRecord(raw)) throw new Error("豆瓣返回的数据不完整");
   const idRaw = typeof raw.id === "number" ? String(raw.id) : raw.id;
