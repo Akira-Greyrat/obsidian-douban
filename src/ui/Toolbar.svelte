@@ -76,7 +76,6 @@
         </button>
       {/each}
     </div>
-    <div class="dt-toolbar-spacer"></div>
     <button type="button" class="dt-add-btn" onclick={onAdd}>＋ 添加条目</button>
   </div>
   <div class="dt-toolbar-row dt-toolbar-filters">
@@ -103,7 +102,6 @@
         >{CATEGORY_LABELS[cat]}<span class="dt-count">{categoryCounts[cat]}</span></button>
       {/each}
     </div>
-    <div class="dt-toolbar-spacer"></div>
     <SelectMenu
       label="类型"
       width="108px"
