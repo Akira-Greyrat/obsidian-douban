@@ -13,12 +13,14 @@
     type FilterState,
   } from "../data/filters";
   import { scanTeleplays, updateTeleplay } from "../data/notes";
+  import { normalizeFavoriteGroups, type FavoriteGroups } from "../data/favorites";
   import { importDoubanSubject, type ImportOptions } from "../douban/import";
   import { applyStatusChangeIfChanged, isValidIsoDate, todayIso } from "../data/status";
   import Toolbar from "./Toolbar.svelte";
   import Card from "./Card.svelte";
   import DetailPanel from "./DetailPanel.svelte";
   import ImportPanel from "./ImportPanel.svelte";
+  import FavoritesPanel from "./FavoritesPanel.svelte";
 
   let { plugin }: { plugin: DoubanTrackerPlugin } = $props();
 
@@ -26,6 +28,8 @@
   let filter = $state<FilterState>({ ...DEFAULT_FILTER });
   let selectedPath = $state<string | null>(null);
   let showImport = $state(false);
+  let showFavorites = $state(false);
+  let favorites = $state<FavoriteGroups>({ actors: [], directors: [], authors: [] });
 
   const app = $derived(plugin.app);
   const visible = $derived(applyFilterState(items, filter));
@@ -33,6 +37,7 @@
   const counts = $derived(countByState(filterItems(items, { ...filter, state: "all" })));
   const categoryCounts = $derived(countByCategory(filterItems(items, { ...filter, category: "all" })));
   const facets = $derived(collectFacets(items));
+  const favoritesCount = $derived(favorites.actors.length + favorites.directors.length + favorites.authors.length);
 
   function refresh(): void {
     items = scanTeleplays(app, {
@@ -45,6 +50,7 @@
   }
 
   onMount(() => {
+    favorites = normalizeFavoriteGroups(plugin.settings.favorites);
     refresh();
     let timer: number | undefined;
     const schedule = () => {
@@ -71,6 +77,12 @@
 
   function openDouban(url: string): void {
     window.open(url);
+  }
+
+  async function handleFavoritesChange(next: FavoriteGroups): Promise<void> {
+    favorites = next;
+    plugin.settings.favorites = next;
+    await plugin.saveSettings();
   }
 
   async function handleImport(doubanId: string): Promise<{ path: string; existed: boolean }> {
@@ -140,8 +152,10 @@
     {counts}
     {categoryCounts}
     {facets}
+    {favoritesCount}
     onchange={(patch) => (filter = { ...filter, ...patch })}
     onAdd={() => (showImport = true)}
+    onFavorites={() => (showFavorites = true)}
   />
   <div class="dt-grid-wrap">
     {#if visible.length === 0}
@@ -184,6 +198,14 @@
       onClose={() => (showImport = false)}
       onOpenNote={(path) => void openNote(path)}
       onImport={handleImport}
+    />
+  {/if}
+
+  {#if showFavorites}
+    <FavoritesPanel
+      favorites={favorites}
+      onchange={handleFavoritesChange}
+      onClose={() => (showFavorites = false)}
     />
   {/if}
 </div>

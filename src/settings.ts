@@ -2,6 +2,7 @@ import { App, PluginSettingTab, Setting } from "obsidian";
 import type DoubanTrackerPlugin from "./main";
 import { normalizeVaultDir } from "./data/paths";
 import { STATE_LABELS } from "./data/status";
+import type { FavoriteGroups } from "./data/favorites";
 import type { TeleplayState } from "./types";
 
 export interface DoubanTrackerSettings {
@@ -11,6 +12,7 @@ export interface DoubanTrackerSettings {
   assetsDir: string;
   cookie: string;
   defaultState: TeleplayState;
+  favorites: FavoriteGroups;
 }
 
 export const DEFAULT_SETTINGS: DoubanTrackerSettings = {
@@ -20,6 +22,7 @@ export const DEFAULT_SETTINGS: DoubanTrackerSettings = {
   assetsDir: "500-Template/assets",
   cookie: "",
   defaultState: "wish",
+  favorites: { actors: [], directors: [], authors: [] },
 };
 
 const STATE_ORDER: TeleplayState[] = ["wish", "do", "collect"];

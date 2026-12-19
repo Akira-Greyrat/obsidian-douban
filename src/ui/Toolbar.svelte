@@ -16,15 +16,19 @@
     counts,
     categoryCounts,
     facets,
+    favoritesCount,
     onchange,
     onAdd,
+    onFavorites,
   }: {
     filter: FilterState;
     counts: Record<StateFilter, number>;
     categoryCounts: Record<CategoryFilter, number>;
     facets: { genres: string[]; countries: string[] };
+    favoritesCount: number;
     onchange: (patch: Partial<FilterState>) => void;
     onAdd: () => void;
+    onFavorites: () => void;
   } = $props();
 
   const sortOptions: { value: string; label: string }[] = [
@@ -64,6 +68,18 @@
       value={filter.query}
       oninput={(e) => onchange({ query: e.currentTarget.value })}
     />
+    <button
+      type="button"
+      class="dt-fav-btn"
+      aria-label="喜欢的演员、导演、作家"
+      title="喜欢的演员 / 导演 / 作家"
+      onclick={onFavorites}
+    >
+      <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+        <path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+      </svg>
+      {#if favoritesCount > 0}<span class="dt-fav-badge">{favoritesCount}</span>{/if}
+    </button>
     <button type="button" class="dt-add-btn" onclick={onAdd}>＋ 添加条目</button>
   </div>
 
