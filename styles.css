@@ -1477,3 +1477,75 @@ to {
   outline: none;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 28%, transparent);
 }
+
+/* ---------- progress stepper ---------- */
+
+.dt-app .dt-progress {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dt-app .dt-step-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--dt-border);
+  border-radius: 8px;
+  background: var(--background-secondary);
+  box-shadow: none;
+  color: var(--text-normal);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+
+.dt-app .dt-step-btn:hover {
+  border-color: var(--interactive-accent);
+  background: var(--background-secondary);
+  color: var(--interactive-accent);
+  transform: none;
+}
+
+.dt-app .dt-progress-input {
+  width: 78px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--dt-border);
+  border-radius: 8px;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-family: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color-scheme: light dark;
+}
+
+.dt-app .dt-progress-input:focus {
+  outline: none;
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 25%, transparent);
+}
+
+.dt-app .dt-progress-total {
+  color: var(--dt-muted);
+  font-size: 12px;
+}
+
+/* clicking outside must hit the full-viewport backdrop (Obsidian's global button height would clip it) */
+.dt-app .dt-overlay-backdrop,
+.dt-app .dt-modal-backdrop {
+  inset: 0;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  border: none;
+}

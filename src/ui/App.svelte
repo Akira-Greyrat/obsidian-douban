@@ -124,6 +124,7 @@
         if (finalPatch.state !== undefined) next.state = finalPatch.state;
         if ("startDate" in finalPatch && finalPatch.startDate !== undefined) next.startDate = finalPatch.startDate;
         if ("finishDate" in finalPatch && finalPatch.finishDate !== undefined) next.finishDate = finalPatch.finishDate;
+        if ("watchedEpisode" in finalPatch && finalPatch.watchedEpisode !== undefined) next.watchedEpisode = finalPatch.watchedEpisode;
         if ("myRating" in finalPatch && finalPatch.myRating !== undefined) next.myRating = finalPatch.myRating;
         return next;
       });

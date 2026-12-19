@@ -15,6 +15,7 @@ export interface TeleplayItem {
   startDate: string | null;
   finishDate: string | null;
   addedDate: string | null;
+  watchedEpisode: number | null;
   myRating: number | null;
   doubanScore: number | null;
   episode: number | null;
@@ -35,6 +36,7 @@ export interface TeleplayPatch {
   state?: TeleplayState;
   startDate?: string | null;
   finishDate?: string | null;
+  watchedEpisode?: number | null;
   myRating?: number | null;
 }
 

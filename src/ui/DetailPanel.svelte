@@ -22,6 +22,30 @@
   const states: TeleplayState[] = ["wish", "do", "collect"];
   const placeholder = $derived(coverPlaceholder(item.title));
   const year = $derived(item.datePublished ? item.datePublished.slice(0, 4) : "");
+  const showProgress = $derived(item.category === "tv" || item.category === "anime");
+
+  function setProgressFromInput(raw: string): void {
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      onUpdate({ watchedEpisode: null });
+      return;
+    }
+    const n = Number(trimmed);
+    if (!Number.isInteger(n) || n < 1) return;
+    onUpdate({ watchedEpisode: n });
+  }
+
+  function stepProgress(delta: number): void {
+    const current = item.watchedEpisode ?? 0;
+    let next = current + delta;
+    if (item.episode !== null && next > item.episode) next = item.episode;
+    if (next < 1) {
+      if (item.watchedEpisode !== null) onUpdate({ watchedEpisode: null });
+      return;
+    }
+    if (next === current && item.watchedEpisode !== null) return;
+    onUpdate({ watchedEpisode: next });
+  }
 </script>
 
 <svelte:window onkeydown={(e) => { if (e.key === "Escape") onClose(); }} />
@@ -135,6 +159,29 @@
         <div class="dt-hint">豆瓣标记：{item.collectionDate}</div>
       {/if}
     </section>
+
+    {#if showProgress}
+      <section class="dt-field">
+        <div class="dt-field-label">看到第几集</div>
+        <div class="dt-progress">
+          <button type="button" class="dt-step-btn" aria-label="减少一集" onclick={() => stepProgress(-1)}>−</button>
+          <input
+            class="dt-progress-input"
+            type="number"
+            min="1"
+            step="1"
+            placeholder="未记录"
+            aria-label="看到第几集"
+            value={item.watchedEpisode ?? ""}
+            onchange={(e) => setProgressFromInput(e.currentTarget.value)}
+          />
+          <button type="button" class="dt-step-btn" aria-label="增加一集" onclick={() => stepProgress(1)}>＋</button>
+          {#if item.episode}
+            <span class="dt-progress-total">/ 共 {item.episode} 集</span>
+          {/if}
+        </div>
+      </section>
+    {/if}
 
     <section class="dt-field">
       <div class="dt-field-label">我的评分</div>

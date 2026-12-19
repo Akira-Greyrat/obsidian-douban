@@ -45,6 +45,18 @@ describe("updateTeleplay", () => {
     expect(fm.finishDate).toBe("2026-12-20");
   });
 
+  it("sets and clears watchedEpisode", async () => {
+    const fake = createFakeApp({ notes: [{ path: NOTE, fm: { title: "T" } }] });
+    const app = fake.app as unknown as App;
+    await updateTeleplay(app, NOTE, { watchedEpisode: 4 });
+    expect(fake.getFrontmatter(NOTE)!.watchedEpisode).toBe(4);
+    await updateTeleplay(app, NOTE, { watchedEpisode: null });
+    expect("watchedEpisode" in fake.getFrontmatter(NOTE)!).toBe(false);
+    await expect(updateTeleplay(app, NOTE, { watchedEpisode: 0 })).rejects.toThrow();
+    await expect(updateTeleplay(app, NOTE, { watchedEpisode: 1.5 })).rejects.toThrow();
+    expect("watchedEpisode" in fake.getFrontmatter(NOTE)!).toBe(false);
+  });
+
   it("rejects invalid ratings, invalid dates and missing files without writing", async () => {
     const fake = createFakeApp({
       notes: [{ path: NOTE, fm: { title: "T", myRating: 3 } }],

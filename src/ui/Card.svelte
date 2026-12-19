@@ -9,16 +9,21 @@
 
   const placeholder = $derived(coverPlaceholder(item.title));
   const stateLabel = $derived(item.state ? STATE_LABELS[item.state] : "未分类");
+  const showProgress = $derived(
+    item.watchedEpisode !== null && (item.category === "tv" || item.category === "anime"),
+  );
   const dateLine = $derived(
-    item.finishDate
-      ? `看完 ${item.finishDate}`
-      : item.startDate
-        ? `开始 ${item.startDate}`
-        : item.episode
-          ? `${item.episode} 集`
-          : item.author.length > 0
-            ? item.author.slice(0, 2).join("、")
-            : "",
+    showProgress && item.watchedEpisode !== null
+      ? `看到 ${item.watchedEpisode}${item.episode ? `/${item.episode}` : ""} 集`
+      : item.finishDate
+        ? `看完 ${item.finishDate}`
+        : item.startDate
+          ? `开始 ${item.startDate}`
+          : item.episode
+            ? `${item.episode} 集`
+            : item.author.length > 0
+              ? item.author.slice(0, 2).join("、")
+              : "",
   );
 </script>
 

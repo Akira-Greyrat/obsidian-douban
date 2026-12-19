@@ -60,6 +60,7 @@ describe("itemFromNote", () => {
         url: "https://movie.douban.com/subject/36247982/",
         createTime: "2026-06-06 09:25:41",
         addedDate: "2026-12-20",
+        watchedEpisode: "7",
         collectionDate: "2023-10-26",
       },
       "app://local/cover.jpg",
@@ -81,6 +82,7 @@ describe("itemFromNote", () => {
     expect(item.countries).toEqual(["日本"]);
     expect(item.episode).toBe(5);
     expect(item.datePublished).toBe("2023-05-28");
+    expect(item.watchedEpisode).toBe(7);
     expect(item.doubanScore).toBe(8.5);
     expect(item.aliases).toEqual(["x"]);
     expect(item.collectionDate).toBe("2023-10-26");
@@ -94,6 +96,7 @@ describe("itemFromNote", () => {
     expect(bare.title).toBe("x");
     expect(bare.category).toBe("book");
     expect(bare.addedDate).toBeNull();
+    expect(bare.watchedEpisode).toBeNull();
     expect(bare.author).toEqual([]);
     expect(bare.state).toBeNull();
     expect(bare.myRating).toBeNull();
@@ -111,7 +114,7 @@ describe("itemFromNote", () => {
 
     const invalid = itemFromNote(
       { path: "p/y.md", basename: "y" },
-      { title: "T", state: "watched", myRating: 9, episode: "0", score: "abc", startDate: "2023-02-30" },
+      { title: "T", state: "watched", myRating: 9, episode: "0", score: "abc", startDate: "2023-02-30", watchedEpisode: 0 },
       null,
       "teleplay",
     );
@@ -120,6 +123,7 @@ describe("itemFromNote", () => {
     expect(invalid.episode).toBeNull();
     expect(invalid.doubanScore).toBeNull();
     expect(invalid.startDate).toBeNull();
+    expect(invalid.watchedEpisode).toBeNull();
     expect(invalid.category).toBe("tv");
   });
 

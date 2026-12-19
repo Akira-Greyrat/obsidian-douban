@@ -24,6 +24,7 @@ function item(partial: Partial<TeleplayItem>): TeleplayItem {
     startDate: null,
     finishDate: null,
     addedDate: null,
+    watchedEpisode: null,
     myRating: null,
     doubanScore: null,
     episode: null,
@@ -104,6 +105,9 @@ describe("filterItems", () => {
     expect(filterItems(data, { ...DEFAULT_FILTER, category: "all" })).toHaveLength(4);
     expect(filterItems(data, { ...DEFAULT_FILTER, category: "book" })).toEqual([]);
   });
+  it("filters the watching tab to items with state do", () => {
+    expect(paths(filterItems(data, { ...DEFAULT_FILTER, category: "watching" }))).toEqual(["b"]);
+  });
   it("filters by genre and country", () => {
     expect(paths(filterItems(data, { ...DEFAULT_FILTER, genre: "剧情" }))).toEqual(["b", "c", "d"]);
     expect(paths(filterItems(data, { ...DEFAULT_FILTER, country: "日本" }))).toEqual(["a", "b"]);
@@ -143,7 +147,7 @@ describe("countByState", () => {
 
 describe("countByCategory", () => {
   it("counts each media category and the total", () => {
-    expect(countByCategory(data)).toEqual({ all: 4, movie: 0, tv: 3, anime: 1, book: 0 });
+    expect(countByCategory(data)).toEqual({ all: 4, watching: 1, movie: 0, tv: 3, anime: 1, book: 0 });
   });
 });
 

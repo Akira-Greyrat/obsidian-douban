@@ -88,10 +88,27 @@ export async function updateTeleplay(app: App, path: string, patch: TeleplayPatc
   const hasState = "state" in patch && patch.state !== undefined;
   const hasStartDate = "startDate" in patch && patch.startDate !== undefined;
   const hasFinishDate = "finishDate" in patch && patch.finishDate !== undefined;
+  const hasWatchedEpisode = "watchedEpisode" in patch && patch.watchedEpisode !== undefined;
   const hasMyRating = "myRating" in patch && patch.myRating !== undefined;
 
   const nextStartDate = hasStartDate ? normalizeDatePatch(patch.startDate) : undefined;
   const nextFinishDate = hasFinishDate ? normalizeDatePatch(patch.finishDate) : undefined;
+
+  let nextWatchedEpisode: number | null | undefined;
+  if (hasWatchedEpisode) {
+    if (patch.watchedEpisode === null) {
+      nextWatchedEpisode = null;
+    } else if (
+      typeof patch.watchedEpisode === "number" &&
+      Number.isInteger(patch.watchedEpisode) &&
+      patch.watchedEpisode >= 1 &&
+      patch.watchedEpisode <= 100000
+    ) {
+      nextWatchedEpisode = patch.watchedEpisode;
+    } else {
+      throw new Error("看到的集数需为正整数");
+    }
+  }
 
   let nextRating: number | null | undefined;
   if (hasMyRating) {
@@ -119,6 +136,10 @@ export async function updateTeleplay(app: App, path: string, patch: TeleplayPatc
     if (hasFinishDate) {
       if (nextFinishDate === null) delete fm.finishDate;
       else fm.finishDate = nextFinishDate;
+    }
+    if (hasWatchedEpisode) {
+      if (nextWatchedEpisode === null) delete fm.watchedEpisode;
+      else fm.watchedEpisode = nextWatchedEpisode;
     }
     if (hasMyRating) {
       if (nextRating === null) {

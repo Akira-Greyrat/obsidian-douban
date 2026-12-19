@@ -110,6 +110,7 @@ export function itemFromNote(
     startDate: normalizeDate(fm.startDate),
     finishDate: normalizeDate(fm.finishDate),
     addedDate: normalizeDate(fm.addedDate) ?? dateFromCreateTime(fm.createTime),
+    watchedEpisode: integerOrNull(fm.watchedEpisode, 1, 100000),
     myRating: integerOrNull(fm.myRating, 1, 5),
     doubanScore: numberOrNull(fm.score, 0, 10),
     episode: integerOrNull(fm.episode, 1, 100000),
