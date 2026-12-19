@@ -99,6 +99,7 @@ export function itemFromNote(
     myRating: integerOrNull(fm.myRating, 1, 5),
     doubanScore: numberOrNull(fm.score, 0, 10),
     episode: integerOrNull(fm.episode, 1, 100000),
+    datePublished: strOrNull(fm.datePublished),
     genres: stringArray(fm.genre),
     countries: stringArray(fm.country),
     time: strOrNull(fm.time),

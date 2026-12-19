@@ -14,6 +14,7 @@ export interface TeleplayItem {
   myRating: number | null;
   doubanScore: number | null;
   episode: number | null;
+  datePublished: string | null;
   genres: string[];
   countries: string[];
   time: string | null;

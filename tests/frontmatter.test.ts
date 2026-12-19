@@ -46,6 +46,7 @@ describe("itemFromNote", () => {
         genre: "剧情",
         country: ["日本"],
         episode: "5",
+        datePublished: "2023-05-28",
         score: "8.5",
         aliases: ["x"],
         tags: [],
@@ -67,6 +68,7 @@ describe("itemFromNote", () => {
     expect(item.genres).toEqual(["剧情"]);
     expect(item.countries).toEqual(["日本"]);
     expect(item.episode).toBe(5);
+    expect(item.datePublished).toBe("2023-05-28");
     expect(item.doubanScore).toBe(8.5);
     expect(item.aliases).toEqual(["x"]);
     expect(item.collectionDate).toBe("2023-10-26");

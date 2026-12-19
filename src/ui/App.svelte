@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { Notice, TFile } from "obsidian";
   import type DoubanTrackerPlugin from "../main";
-  import type { TeleplayItem } from "../types";
+  import type { TeleplayItem, TeleplayPatch } from "../types";
   import {
     DEFAULT_FILTER,
     applyFilterState,
@@ -10,9 +11,11 @@
     filterItems,
     type FilterState,
   } from "../data/filters";
-  import { scanTeleplays } from "../data/notes";
+  import { scanTeleplays, updateTeleplay } from "../data/notes";
+  import { applyStatusChange, isValidIsoDate, todayIso } from "../data/status";
   import Toolbar from "./Toolbar.svelte";
   import Card from "./Card.svelte";
+  import DetailPanel from "./DetailPanel.svelte";
 
   let { plugin }: { plugin: DoubanTrackerPlugin } = $props();
 
@@ -23,6 +26,7 @@
 
   const app = $derived(plugin.app);
   const visible = $derived(applyFilterState(items, filter));
+  const selected = $derived(items.find((i) => i.path === selectedPath) ?? null);
   const counts = $derived(countByState(filterItems(items, { ...filter, state: "all" })));
   const facets = $derived(collectFacets(items));
 
@@ -53,6 +57,54 @@
       app.metadataCache.offref(metaRef);
     };
   });
+
+  async function openNote(path: string): Promise<void> {
+    const file = app.vault.getAbstractFileByPath(path);
+    if (file instanceof TFile) await app.workspace.getLeaf("tab").openFile(file);
+  }
+
+  function openDouban(url: string): void {
+    window.open(url);
+  }
+
+  async function handleUpdate(patch: TeleplayPatch): Promise<void> {
+    const item = selected;
+    if (!item) return;
+    try {
+      let finalPatch: TeleplayPatch = { ...patch };
+      if (patch.state !== undefined) {
+        const changed = applyStatusChange(item, patch.state, todayIso());
+        finalPatch = {
+          ...finalPatch,
+          state: changed.state,
+          startDate: changed.startDate,
+          finishDate: changed.finishDate,
+        };
+      }
+      if (finalPatch.startDate && !isValidIsoDate(finalPatch.startDate)) {
+        new Notice("日期格式不正确");
+        return;
+      }
+      if (finalPatch.finishDate && !isValidIsoDate(finalPatch.finishDate)) {
+        new Notice("日期格式不正确");
+        return;
+      }
+
+      await updateTeleplay(app, item.path, finalPatch);
+
+      items = items.map((it) => {
+        if (it.path !== item.path) return it;
+        const next = { ...it };
+        if (finalPatch.state !== undefined) next.state = finalPatch.state;
+        if ("startDate" in finalPatch && finalPatch.startDate !== undefined) next.startDate = finalPatch.startDate;
+        if ("finishDate" in finalPatch && finalPatch.finishDate !== undefined) next.finishDate = finalPatch.finishDate;
+        if ("myRating" in finalPatch && finalPatch.myRating !== undefined) next.myRating = finalPatch.myRating;
+        return next;
+      });
+    } catch (e) {
+      new Notice(`保存失败：${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
 </script>
 
 <div class="dt-app">
@@ -85,4 +137,16 @@
       </div>
     {/if}
   </div>
+
+  {#if selected}
+    <DetailPanel
+      item={selected}
+      onClose={() => (selectedPath = null)}
+      onUpdate={handleUpdate}
+      onOpenNote={() => void openNote(selected.path)}
+      onOpenUrl={() => {
+        if (selected.url) openDouban(selected.url);
+      }}
+    />
+  {/if}
 </div>

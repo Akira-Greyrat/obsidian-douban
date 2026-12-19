@@ -1,0 +1,144 @@
+<script lang="ts">
+  import type { TeleplayItem, TeleplayPatch, TeleplayState } from "../types";
+  import { STATE_LABELS } from "../data/status";
+  import { coverPlaceholder } from "./placeholder";
+  import Stars from "./Stars.svelte";
+
+  let {
+    item,
+    onClose,
+    onUpdate,
+    onOpenNote,
+    onOpenUrl,
+  }: {
+    item: TeleplayItem;
+    onClose: () => void;
+    onUpdate: (patch: TeleplayPatch) => void;
+    onOpenNote: () => void;
+    onOpenUrl: () => void;
+  } = $props();
+
+  const states: TeleplayState[] = ["wish", "do", "collect"];
+  const placeholder = $derived(coverPlaceholder(item.title));
+  const year = $derived(item.datePublished ? item.datePublished.slice(0, 4) : "");
+</script>
+
+<svelte:window onkeydown={(e) => { if (e.key === "Escape") onClose(); }} />
+
+<div class="dt-overlay">
+  <button type="button" class="dt-overlay-backdrop" aria-label="关闭详情" onclick={onClose}></button>
+  <div class="dt-drawer" role="dialog" aria-modal="true" aria-label={item.title}>
+    <button type="button" class="dt-drawer-close" aria-label="关闭" onclick={onClose}>×</button>
+
+    <div class="dt-detail-head">
+      <div class="dt-detail-cover">
+        {#if item.coverSrc}
+          <img src={item.coverSrc} alt={item.title} />
+        {:else}
+          <div class="dt-cover-placeholder" style="background: {placeholder.background}">{placeholder.initial}</div>
+        {/if}
+      </div>
+      <div class="dt-detail-titles">
+        <h2 class="dt-detail-title">{item.title}</h2>
+        {#if item.originalTitle}
+          <div class="dt-detail-original">{item.originalTitle}</div>
+        {/if}
+        {#if year || item.episode || item.time || item.doubanScore !== null}
+          <div class="dt-detail-facts">
+            {#if year}<span class="dt-fact">{year}</span>{/if}
+            {#if item.episode}<span class="dt-fact">共 {item.episode} 集</span>{/if}
+            {#if item.time}<span class="dt-fact">{item.time}</span>{/if}
+            {#if item.doubanScore !== null}<span class="dt-fact dt-fact-score">豆瓣 {item.doubanScore}</span>{/if}
+          </div>
+        {/if}
+        {#if item.genres.length > 0 || item.countries.length > 0}
+          <div class="dt-detail-tags">
+            {#each item.genres as g (g)}<span class="dt-tag">{g}</span>{/each}
+            {#each item.countries as c (c)}<span class="dt-tag dt-tag-muted">{c}</span>{/each}
+          </div>
+        {/if}
+      </div>
+    </div>
+
+    {#if item.director.length > 0 || item.actor.length > 0}
+      <dl class="dt-detail-credits">
+        {#if item.director.length > 0}
+          <div class="dt-credit"><dt>导演</dt><dd>{item.director.slice(0, 6).join("、")}</dd></div>
+        {/if}
+        {#if item.actor.length > 0}
+          <div class="dt-credit"><dt>主演</dt><dd>{item.actor.slice(0, 6).join("、")}</dd></div>
+        {/if}
+      </dl>
+    {/if}
+
+    <section class="dt-field">
+      <div class="dt-field-label">状态</div>
+      <div class="dt-seg">
+        {#each states as s (s)}
+          <button
+            type="button"
+            class="dt-seg-btn {item.state === s ? 'active' : ''}"
+            aria-pressed={item.state === s}
+            onclick={() => onUpdate({ state: s })}
+          >{STATE_LABELS[s]}</button>
+        {/each}
+      </div>
+    </section>
+
+    <section class="dt-field">
+      <div class="dt-field-label">时间</div>
+      <div class="dt-date-grid">
+        <div class="dt-date-row">
+          <label class="dt-date-label" for="dt-start-date">开始追</label>
+          <div class="dt-date-control">
+            <input
+              id="dt-start-date"
+              class="dt-date-input"
+              type="date"
+              value={item.startDate ?? ""}
+              onchange={(e) => onUpdate({ startDate: e.currentTarget.value || null })}
+            />
+            {#if item.startDate}
+              <button type="button" class="dt-link-btn" onclick={() => onUpdate({ startDate: null })}>清除</button>
+            {/if}
+          </div>
+        </div>
+        <div class="dt-date-row">
+          <label class="dt-date-label" for="dt-finish-date">看完</label>
+          <div class="dt-date-control">
+            <input
+              id="dt-finish-date"
+              class="dt-date-input"
+              type="date"
+              value={item.finishDate ?? ""}
+              onchange={(e) => onUpdate({ finishDate: e.currentTarget.value || null })}
+            />
+            {#if item.finishDate}
+              <button type="button" class="dt-link-btn" onclick={() => onUpdate({ finishDate: null })}>清除</button>
+            {/if}
+          </div>
+        </div>
+      </div>
+      {#if item.collectionDate}
+        <div class="dt-hint">豆瓣标记：{item.collectionDate}</div>
+      {/if}
+    </section>
+
+    <section class="dt-field">
+      <div class="dt-field-label">我的评分</div>
+      <Stars value={item.myRating} editable size="lg" onRate={(v) => onUpdate({ myRating: v })} />
+    </section>
+
+    {#if item.desc}
+      <section class="dt-field">
+        <div class="dt-field-label">简介</div>
+        <p class="dt-desc">{item.desc}</p>
+      </section>
+    {/if}
+
+    <div class="dt-detail-actions">
+      <button type="button" class="dt-btn dt-btn-primary" onclick={onOpenNote}>打开笔记</button>
+      <button type="button" class="dt-btn" onclick={onOpenUrl} disabled={!item.url}>在豆瓣打开</button>
+    </div>
+  </div>
+</div>

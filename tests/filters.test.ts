@@ -24,6 +24,7 @@ function item(partial: Partial<TeleplayItem>): TeleplayItem {
     myRating: null,
     doubanScore: null,
     episode: null,
+    datePublished: null,
     genres: [],
     countries: [],
     time: null,
