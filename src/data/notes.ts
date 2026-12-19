@@ -2,7 +2,7 @@ import { App, TFile } from "obsidian";
 import type { TeleplayItem, TeleplayPatch } from "../types";
 import { itemFromNote, sameDoubanId } from "./frontmatter";
 import { normalizeVaultDir } from "./paths";
-import { normalizeDate, starsFromRating } from "./status";
+import { normalizeDate, starsFromRating, todayIso } from "./status";
 
 const IMAGE_EXT_RE = /\.(jpe?g|png|webp|gif|avif)$/i;
 
@@ -63,9 +63,11 @@ export function scanTeleplays(app: App, dirs: ScanDirs): TeleplayItem[] {
           if (asset) coverSrc = app.vault.adapter.getResourcePath(asset.path);
         }
 
-        items.push(
-          itemFromNote({ path: file.path, basename: file.basename }, fm as Record<string, unknown>, coverSrc, target.kind),
-        );
+        const item = itemFromNote({ path: file.path, basename: file.basename }, fm as Record<string, unknown>, coverSrc, target.kind);
+        if (!item.addedDate && typeof file.stat?.ctime === "number") {
+          item.addedDate = todayIso(new Date(file.stat.ctime));
+        }
+        items.push(item);
       } catch {
         continue;
       }

@@ -2,7 +2,7 @@ import type { TeleplayState } from "../types";
 
 export const STATE_LABELS: Record<TeleplayState, string> = {
   wish: "想看",
-  do: "在看",
+  do: "最近在追",
   collect: "看完",
 };
 

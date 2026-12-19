@@ -88,12 +88,6 @@
         aria-pressed={filter.category === "all"}
         onclick={() => onchange({ category: "all" })}
       >全部<span class="dt-count">{categoryCounts.all}</span></button>
-      <button
-        type="button"
-        class="dt-state-tab {filter.category === 'watching' ? 'active' : ''}"
-        aria-pressed={filter.category === "watching"}
-        onclick={() => onchange({ category: "watching" })}
-      >最近在追<span class="dt-count">{categoryCounts.watching}</span></button>
       {#each MEDIA_CATEGORIES as cat (cat)}
         <button
           type="button"

@@ -152,9 +152,10 @@
           </div>
         </div>
       </div>
-      {#if item.addedDate}
-        <div class="dt-hint">添加于 {item.addedDate}</div>
-      {/if}
+      <div class="dt-date-row">
+        <span class="dt-date-label">添加日期</span>
+        <span class="dt-date-value">{item.addedDate ?? "未知"}</span>
+      </div>
       {#if item.collectionDate}
         <div class="dt-hint">豆瓣标记：{item.collectionDate}</div>
       {/if}

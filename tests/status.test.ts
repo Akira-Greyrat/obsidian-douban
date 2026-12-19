@@ -112,6 +112,6 @@ describe("stars", () => {
     expect(starsFromScore(null)).toBe("");
   });
   it("has Chinese labels", () => {
-    expect(STATE_LABELS).toEqual({ wish: "想看", do: "在看", collect: "看完" });
+    expect(STATE_LABELS).toEqual({ wish: "想看", do: "最近在追", collect: "看完" });
   });
 });

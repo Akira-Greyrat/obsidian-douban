@@ -155,6 +155,20 @@ describe("scanTeleplays", () => {
     expect(byPath["500-Template/book/三体.md"].addedDate).toBeNull();
   });
 
+  it("falls back to file creation time for addedDate when frontmatter has none", () => {
+    const fake = createFakeApp({ notes: [{ path: "500-Template/book/no-date.md", fm: { tags: ["books"] } }] });
+    const entry = fake.entries.get("500-Template/book/no-date.md")!;
+    (entry.file as unknown as { stat: { ctime: number } }).stat = { ctime: new Date(2026, 5, 1, 12, 0).getTime() };
+    const items = scanTeleplays(fake.app as unknown as App, {
+      notesDir: "500-Template/teleplay",
+      movieDir: "500-Template/movie",
+      bookDir: "500-Template/book",
+      assetsDir: "500-Template/assets",
+    });
+    expect(items).toHaveLength(1);
+    expect(items[0].addedDate).toBe("2026-06-01");
+  });
+
   it("leaves coverSrc null when no matching asset exists", () => {
     const fake = createFakeApp({
       notes: [{ path: "500-Template/teleplay/q.md", fm: { title: "Q" }, embeds: [{ link: "missing/x.jpg" }] }],

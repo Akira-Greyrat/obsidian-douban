@@ -6,7 +6,7 @@ export type StateFilter = (typeof TELEPLAY_STATE_FILTERS)[number];
 export type SortKey = "startDate" | "finishDate" | "myRating" | "title" | "addedDate";
 export type SortDir = "asc" | "desc";
 
-export type CategoryFilter = MediaCategory | "all" | "watching";
+export type CategoryFilter = MediaCategory | "all";
 
 export interface FilterState {
   query: string;
@@ -36,11 +36,7 @@ export function filterItems(items: TeleplayItem[], f: FilterState): TeleplayItem
       if (!haystack.includes(q)) return false;
     }
     if (f.state !== "all" && item.state !== f.state) return false;
-    if (f.category === "watching") {
-      if (item.state !== "do") return false;
-    } else if (f.category !== "all" && item.category !== f.category) {
-      return false;
-    }
+    if (f.category !== "all" && item.category !== f.category) return false;
     if (f.genre !== null && !item.genres.includes(f.genre)) return false;
     if (f.country !== null && !item.countries.includes(f.country)) return false;
     return true;
@@ -101,11 +97,8 @@ export function countByState(items: TeleplayItem[]): Record<StateFilter, number>
 }
 
 export function countByCategory(items: TeleplayItem[]): Record<CategoryFilter, number> {
-  const counts: Record<CategoryFilter, number> = { all: items.length, watching: 0, movie: 0, tv: 0, anime: 0, book: 0 };
-  for (const item of items) {
-    counts[item.category] += 1;
-    if (item.state === "do") counts.watching += 1;
-  }
+  const counts: Record<CategoryFilter, number> = { all: items.length, movie: 0, tv: 0, anime: 0, book: 0 };
+  for (const item of items) counts[item.category] += 1;
   return counts;
 }
 
