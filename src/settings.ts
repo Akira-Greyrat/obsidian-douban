@@ -6,6 +6,8 @@ import type { TeleplayState } from "./types";
 
 export interface DoubanTrackerSettings {
   notesDir: string;
+  movieDir: string;
+  bookDir: string;
   assetsDir: string;
   cookie: string;
   defaultState: TeleplayState;
@@ -13,6 +15,8 @@ export interface DoubanTrackerSettings {
 
 export const DEFAULT_SETTINGS: DoubanTrackerSettings = {
   notesDir: "500-Template/teleplay",
+  movieDir: "500-Template/movie",
+  bookDir: "500-Template/book",
   assetsDir: "500-Template/assets",
   cookie: "",
   defaultState: "wish",
@@ -28,8 +32,8 @@ export class DoubanTrackerSettingTab extends PluginSettingTab {
     containerEl.empty();
 
     new Setting(containerEl)
-      .setName("笔记目录")
-      .setDesc("追番追剧笔记所在的库内目录。")
+      .setName("剧集 / 动漫目录")
+      .setDesc("剧集和动漫笔记所在的库内目录。")
       .addText((text) =>
         text
           .setPlaceholder(DEFAULT_SETTINGS.notesDir)
@@ -38,6 +42,36 @@ export class DoubanTrackerSettingTab extends PluginSettingTab {
             const dir = normalizeVaultDir(value);
             if (!dir) return;
             this.plugin.settings.notesDir = dir;
+            await this.plugin.saveSettings();
+          }),
+      );
+
+    new Setting(containerEl)
+      .setName("电影目录")
+      .setDesc("电影笔记所在的库内目录。")
+      .addText((text) =>
+        text
+          .setPlaceholder(DEFAULT_SETTINGS.movieDir)
+          .setValue(this.plugin.settings.movieDir)
+          .onChange(async (value) => {
+            const dir = normalizeVaultDir(value);
+            if (!dir) return;
+            this.plugin.settings.movieDir = dir;
+            await this.plugin.saveSettings();
+          }),
+      );
+
+    new Setting(containerEl)
+      .setName("书籍目录")
+      .setDesc("书籍笔记所在的库内目录。")
+      .addText((text) =>
+        text
+          .setPlaceholder(DEFAULT_SETTINGS.bookDir)
+          .setValue(this.plugin.settings.bookDir)
+          .onChange(async (value) => {
+            const dir = normalizeVaultDir(value);
+            if (!dir) return;
+            this.plugin.settings.bookDir = dir;
             await this.plugin.saveSettings();
           }),
       );

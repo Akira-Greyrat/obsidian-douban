@@ -7,6 +7,7 @@
     DEFAULT_FILTER,
     applyFilterState,
     collectFacets,
+    countByCategory,
     countByState,
     filterItems,
     type FilterState,
@@ -30,11 +31,14 @@
   const visible = $derived(applyFilterState(items, filter));
   const selected = $derived(items.find((i) => i.path === selectedPath) ?? null);
   const counts = $derived(countByState(filterItems(items, { ...filter, state: "all" })));
+  const categoryCounts = $derived(countByCategory(filterItems(items, { ...filter, category: "all" })));
   const facets = $derived(collectFacets(items));
 
   function refresh(): void {
     items = scanTeleplays(app, {
       notesDir: plugin.settings.notesDir,
+      movieDir: plugin.settings.movieDir,
+      bookDir: plugin.settings.bookDir,
       assetsDir: plugin.settings.assetsDir,
     });
     if (selectedPath && !items.some((it) => it.path === selectedPath)) selectedPath = null;
@@ -72,6 +76,8 @@
   async function handleImport(doubanId: string): Promise<{ path: string; existed: boolean }> {
     const opts: ImportOptions = {
       notesDir: plugin.settings.notesDir,
+      movieDir: plugin.settings.movieDir,
+      bookDir: plugin.settings.bookDir,
       assetsDir: plugin.settings.assetsDir,
       defaultState: plugin.settings.defaultState,
       cookie: plugin.settings.cookie,
@@ -131,6 +137,7 @@
   <Toolbar
     {filter}
     {counts}
+    {categoryCounts}
     {facets}
     onchange={(patch) => (filter = { ...filter, ...patch })}
     onAdd={() => (showImport = true)}

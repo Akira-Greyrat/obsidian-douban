@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { TeleplayItem, TeleplayPatch, TeleplayState } from "../types";
+  import { CATEGORY_LABELS } from "../data/category";
   import { STATE_LABELS } from "../data/status";
   import { coverPlaceholder } from "./placeholder";
   import Stars from "./Stars.svelte";
@@ -45,6 +46,7 @@
         {/if}
         {#if year || item.episode || item.time || item.doubanScore !== null}
           <div class="dt-detail-facts">
+            <span class="dt-fact dt-fact-category">{CATEGORY_LABELS[item.category]}</span>
             {#if year}<span class="dt-fact">{year}</span>{/if}
             {#if item.episode}<span class="dt-fact">共 {item.episode} 集</span>{/if}
             {#if item.time}<span class="dt-fact">{item.time}</span>{/if}
@@ -60,8 +62,11 @@
       </div>
     </div>
 
-    {#if item.director.length > 0 || item.actor.length > 0}
+    {#if item.author.length > 0 || item.director.length > 0 || item.actor.length > 0}
       <dl class="dt-detail-credits">
+        {#if item.author.length > 0}
+          <div class="dt-credit"><dt>作者</dt><dd>{item.author.join("、")}</dd></div>
+        {/if}
         {#if item.director.length > 0}
           <div class="dt-credit"><dt>导演</dt><dd>{item.director.slice(0, 6).join("、")}</dd></div>
         {/if}
@@ -119,6 +124,9 @@
           </div>
         </div>
       </div>
+      {#if item.addedDate}
+        <div class="dt-hint">添加于 {item.addedDate}</div>
+      {/if}
       {#if item.collectionDate}
         <div class="dt-hint">豆瓣标记：{item.collectionDate}</div>
       {/if}

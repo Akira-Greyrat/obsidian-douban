@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { DoubanSearchResult } from "../types";
-  import { searchDouban } from "../douban/client";
+  import { CATEGORY_LABELS, MEDIA_CATEGORIES } from "../data/category";
+  import { fetchSubjectDetail, searchDouban } from "../douban/client";
   import { parseDoubanInput } from "../douban/parse";
   import { coverPlaceholder } from "./placeholder";
 
@@ -25,6 +26,14 @@
   let imported = $state<Record<string, { path: string; existed: boolean }>>({});
   let failedId = $state<string | null>(null);
 
+  const grouped = $derived(
+    MEDIA_CATEGORIES.map((category) => ({
+      category,
+      label: CATEGORY_LABELS[category],
+      items: results.filter((r) => r.category === category),
+    })).filter((group) => group.items.length > 0),
+  );
+
   async function doSearch(): Promise<void> {
     const raw = query.trim();
     if (!raw || loading) return;
@@ -35,17 +44,24 @@
     try {
       const parsed = parseDoubanInput(raw);
       if (parsed.kind === "id") {
-        results = [
-          {
-            id: parsed.id,
-            title: `豆瓣条目 ${parsed.id}`,
-            subtitle: null,
-            year: null,
-            episode: null,
-            poster: null,
-            url: `https://movie.douban.com/subject/${parsed.id}/`,
-          },
-        ];
+        try {
+          const detail = await fetchSubjectDetail(parsed.id, cookie);
+          results = [
+            {
+              id: detail.doubanId,
+              title: detail.title,
+              category: detail.category,
+              subtitle: detail.originalTitle,
+              year: detail.year,
+              episode: detail.episodeCount ? String(detail.episodeCount) : null,
+              poster: detail.posterUrl,
+              url: detail.url,
+            },
+          ];
+        } catch {
+          results = [];
+          searchError = "没找到这个豆瓣条目，请检查链接或 ID";
+        }
       } else {
         results = await searchDouban(parsed.query, cookie);
       }
@@ -90,7 +106,7 @@
       <input
         class="dt-search dt-import-input"
         type="search"
-        placeholder="搜番名/剧名，或粘贴豆瓣链接、条目 ID"
+        placeholder="搜番名/剧名/书名，或粘贴豆瓣链接、条目 ID"
         aria-label="搜索豆瓣"
         bind:value={query}
         onkeydown={(e) => {
@@ -115,57 +131,66 @@
       {:else if !searched}
         <div class="dt-import-hint">输入关键词或粘贴豆瓣条目链接开始搜索。</div>
       {:else}
-        <ul class="dt-result-list">
-          {#each results as r (r.id)}
-            <li class="dt-result-item">
-              <button
-                type="button"
-                class="dt-result-main"
-                disabled={busyId !== null}
-                onclick={() => void handlePick(r)}
-              >
-                <span class="dt-result-thumb">
-                  {#if r.poster}
-                    <img src={r.poster} alt="" loading="lazy" />
-                  {:else}
-                    <span class="dt-cover-placeholder" style="background: {placeholderFor(r.title).background}">{placeholderFor(r.title).initial}</span>
-                  {/if}
-                </span>
-                <span class="dt-result-info">
-                  <span class="dt-result-title">{r.title}</span>
-                  {#if r.subtitle}
-                    <span class="dt-result-sub">{r.subtitle}</span>
-                  {/if}
-                  <span class="dt-result-meta">
-                    {[r.year ?? "", r.episode ? `共 ${r.episode} 集` : ""].filter(Boolean).join(" · ")}
-                  </span>
-                </span>
-                <span class="dt-result-action">
-                  {#if busyId === r.id}
-                    导入中…
-                  {:else if imported[r.id]}
-                    {imported[r.id].existed ? "已在库中" : "已导入 ✓"}
-                  {:else}
-                    导入
-                  {/if}
-                </span>
-              </button>
-              {#if failedId === r.id}
-                <div class="dt-result-error">导入失败，请重试</div>
-              {/if}
-              {#if imported[r.id]}
-                <button
-                  type="button"
-                  class="dt-result-open"
-                  onclick={() => {
-                    const s = imported[r.id];
-                    if (s) onOpenNote(s.path);
-                  }}
-                >打开笔记</button>
-              {/if}
-            </li>
+        <div class="dt-import-groups">
+          {#each grouped as group (group.category)}
+            <section class="dt-result-group">
+              <div class="dt-result-group-title">
+                {group.label}<span class="dt-count">{group.items.length}</span>
+              </div>
+              <ul class="dt-result-list">
+                {#each group.items as r (r.id)}
+                  <li class="dt-result-item">
+                    <button
+                      type="button"
+                      class="dt-result-main"
+                      disabled={busyId !== null}
+                      onclick={() => void handlePick(r)}
+                    >
+                      <span class="dt-result-thumb">
+                        {#if r.poster}
+                          <img src={r.poster} alt="" loading="lazy" />
+                        {:else}
+                          <span class="dt-cover-placeholder" style="background: {placeholderFor(r.title).background}">{placeholderFor(r.title).initial}</span>
+                        {/if}
+                      </span>
+                      <span class="dt-result-info">
+                        <span class="dt-result-title">{r.title}</span>
+                        {#if r.subtitle}
+                          <span class="dt-result-sub">{r.subtitle}</span>
+                        {/if}
+                        <span class="dt-result-meta">
+                          {[r.year ?? "", r.episode ? `共 ${r.episode} 集` : ""].filter(Boolean).join(" · ")}
+                        </span>
+                      </span>
+                      <span class="dt-result-action">
+                        {#if busyId === r.id}
+                          导入中…
+                        {:else if imported[r.id]}
+                          {imported[r.id].existed ? "已在库中" : "已导入 ✓"}
+                        {:else}
+                          导入
+                        {/if}
+                      </span>
+                    </button>
+                    {#if failedId === r.id}
+                      <div class="dt-result-error">导入失败，请重试</div>
+                    {/if}
+                    {#if imported[r.id]}
+                      <button
+                        type="button"
+                        class="dt-result-open"
+                        onclick={() => {
+                          const s = imported[r.id];
+                          if (s) onOpenNote(s.path);
+                        }}
+                      >打开笔记</button>
+                    {/if}
+                  </li>
+                {/each}
+              </ul>
+            </section>
           {/each}
-        </ul>
+        </div>
       {/if}
     </div>
   </div>

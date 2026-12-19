@@ -13,8 +13,14 @@ function notesInDir(app: App, notesDir: string): TFile[] {
   return app.vault.getMarkdownFiles().filter((file) => file.path.startsWith(prefix));
 }
 
-export function scanTeleplays(app: App, dirs: { notesDir: string; assetsDir: string }): TeleplayItem[] {
-  const files = notesInDir(app, dirs.notesDir);
+export interface ScanDirs {
+  notesDir: string;
+  movieDir: string;
+  bookDir: string;
+  assetsDir: string;
+}
+
+export function scanTeleplays(app: App, dirs: ScanDirs): TeleplayItem[] {
   const assetsDir = normalizeVaultDir(dirs.assetsDir);
   const assetPrefix = assetsDir ? `${assetsDir}/` : "";
   const assetByName = new Map<string, TFile>();
@@ -26,32 +32,43 @@ export function scanTeleplays(app: App, dirs: { notesDir: string; assetsDir: str
     }
   }
 
+  const targets: { dir: string; kind: "teleplay" | "movie" | "book" }[] = [
+    { dir: dirs.notesDir, kind: "teleplay" },
+    { dir: dirs.movieDir, kind: "movie" },
+    { dir: dirs.bookDir, kind: "book" },
+  ];
+
+  const seen = new Set<string>();
   const items: TeleplayItem[] = [];
-  for (const file of files) {
-    try {
-      const cache = app.metadataCache.getFileCache(file);
-      const fm = cache?.frontmatter;
-      if (!fm) continue;
+  for (const target of targets) {
+    for (const file of notesInDir(app, target.dir)) {
+      if (seen.has(file.path)) continue;
+      seen.add(file.path);
+      try {
+        const cache = app.metadataCache.getFileCache(file);
+        const fm = cache?.frontmatter;
+        if (!fm) continue;
 
-      let coverSrc: string | null = null;
-      const embed = cache?.embeds?.find((entry) => IMAGE_EXT_RE.test(entry.link));
-      if (embed) {
-        const rawName = embed.link.split("/").pop() ?? "";
-        let name = rawName;
-        try {
-          name = decodeURIComponent(rawName);
-        } catch {
-          // keep the raw name if it is not valid percent-encoding
+        let coverSrc: string | null = null;
+        const embed = cache?.embeds?.find((entry) => IMAGE_EXT_RE.test(entry.link));
+        if (embed) {
+          const rawName = embed.link.split("/").pop() ?? "";
+          let name = rawName;
+          try {
+            name = decodeURIComponent(rawName);
+          } catch {
+            // keep the raw name if it is not valid percent-encoding
+          }
+          const asset = name ? assetByName.get(name) : undefined;
+          if (asset) coverSrc = app.vault.adapter.getResourcePath(asset.path);
         }
-        const asset = name ? assetByName.get(name) : undefined;
-        if (asset) coverSrc = app.vault.adapter.getResourcePath(asset.path);
-      }
 
-      items.push(
-        itemFromNote({ path: file.path, basename: file.basename }, fm as Record<string, unknown>, coverSrc),
-      );
-    } catch {
-      continue;
+        items.push(
+          itemFromNote({ path: file.path, basename: file.basename }, fm as Record<string, unknown>, coverSrc, target.kind),
+        );
+      } catch {
+        continue;
+      }
     }
   }
   return items.filter((item) => item.title.length > 0);
@@ -115,10 +132,15 @@ export async function updateTeleplay(app: App, path: string, patch: TeleplayPatc
   });
 }
 
-export function findNoteByDoubanId(app: App, notesDir: string, doubanId: string): TFile | null {
-  for (const file of notesInDir(app, notesDir)) {
-    const fm = app.metadataCache.getFileCache(file)?.frontmatter;
-    if (fm && sameDoubanId(fm.doubanId, doubanId)) return file;
+export function findNoteByDoubanId(app: App, dirs: string[], doubanId: string): TFile | null {
+  const seen = new Set<string>();
+  for (const dir of dirs) {
+    for (const file of notesInDir(app, dir)) {
+      if (seen.has(file.path)) continue;
+      seen.add(file.path);
+      const fm = app.metadataCache.getFileCache(file)?.frontmatter;
+      if (fm && sameDoubanId(fm.doubanId, doubanId)) return file;
+    }
   }
   return null;
 }

@@ -1,5 +1,5 @@
 import { App, TFile } from "obsidian";
-import type { TeleplayState } from "../types";
+import type { MediaCategory, TeleplayState } from "../types";
 import { buildImportedFields, buildNoteBody, serializeFrontmatter } from "../data/frontmatter";
 import { ensureFolder, findNoteByDoubanId } from "../data/notes";
 import { disambiguateFileName, normalizeVaultDir, relativeVaultPath, sanitizeFileName } from "../data/paths";
@@ -8,6 +8,8 @@ import { downloadImage, fetchSubjectDetail } from "./client";
 
 export interface ImportOptions {
   notesDir: string;
+  movieDir: string;
+  bookDir: string;
   assetsDir: string;
   defaultState: TeleplayState;
   cookie: string;
@@ -23,19 +25,30 @@ function formatDateTime(now: Date): string {
   return `${y}-${mo}-${d} ${h}:${mi}:${s}`;
 }
 
+function targetDirFor(category: MediaCategory, dirs: { notesDir: string; movieDir: string; bookDir: string }): string {
+  if (category === "movie") return dirs.movieDir;
+  if (category === "book") return dirs.bookDir;
+  return dirs.notesDir;
+}
+
 export async function importDoubanSubject(
   app: App,
   doubanId: string,
   opts: ImportOptions,
 ): Promise<{ path: string; existed: boolean }> {
-  const notesDir = normalizeVaultDir(opts.notesDir);
+  const dirs = {
+    notesDir: normalizeVaultDir(opts.notesDir),
+    movieDir: normalizeVaultDir(opts.movieDir),
+    bookDir: normalizeVaultDir(opts.bookDir),
+  };
   const assetsDir = normalizeVaultDir(opts.assetsDir);
 
-  const existing = findNoteByDoubanId(app, notesDir, doubanId);
+  const existing = findNoteByDoubanId(app, [dirs.notesDir, dirs.movieDir, dirs.bookDir], doubanId);
   if (existing) return { path: existing.path, existed: true };
 
   const detail = await fetchSubjectDetail(doubanId, opts.cookie);
-  const status = applyStatusChange({ startDate: null, finishDate: null }, opts.defaultState, todayIso());
+  const today = todayIso();
+  const status = applyStatusChange({ startDate: null, finishDate: null }, opts.defaultState, today);
 
   let cover: { data: ArrayBuffer; ext: string } | null = null;
   if (detail.posterUrl) {
@@ -50,16 +63,19 @@ export async function importDoubanSubject(
   const savedCover = cover ? await saveCover(app, assetsDir, safeTitle, detail.doubanId, cover) : null;
   const coverPath = savedCover?.path ?? null;
 
-  await ensureFolder(app, notesDir);
-  const notePath = nextNotePath(app, notesDir, safeTitle, detail.doubanId);
+  const targetDir = targetDirFor(detail.category, dirs);
+  await ensureFolder(app, targetDir);
+  const notePath = nextNotePath(app, targetDir, safeTitle, detail.doubanId);
 
   const fields = buildImportedFields(detail, {
+    category: detail.category,
     state: status.state,
     startDate: status.startDate,
     finishDate: status.finishDate,
     createTime: formatDateTime(new Date()),
+    addedDate: today,
   });
-  const coverRelPath = coverPath ? relativeVaultPath(notesDir, coverPath) : null;
+  const coverRelPath = coverPath ? relativeVaultPath(targetDir, coverPath) : null;
   const content = `${serializeFrontmatter(fields)}\n${buildNoteBody(coverRelPath)}`;
 
   try {

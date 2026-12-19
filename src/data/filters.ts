@@ -1,14 +1,17 @@
-import type { TeleplayItem } from "../types";
+import type { MediaCategory, TeleplayItem } from "../types";
 
 export const TELEPLAY_STATE_FILTERS = ["all", "wish", "do", "collect"] as const;
 export type StateFilter = (typeof TELEPLAY_STATE_FILTERS)[number];
 
-export type SortKey = "startDate" | "finishDate" | "myRating" | "title" | "createTime";
+export type SortKey = "startDate" | "finishDate" | "myRating" | "title" | "addedDate";
 export type SortDir = "asc" | "desc";
+
+export type CategoryFilter = MediaCategory | "all";
 
 export interface FilterState {
   query: string;
   state: StateFilter;
+  category: CategoryFilter;
   genre: string | null;
   country: string | null;
   sortKey: SortKey;
@@ -18,6 +21,7 @@ export interface FilterState {
 export const DEFAULT_FILTER: FilterState = {
   query: "",
   state: "all",
+  category: "all",
   genre: null,
   country: null,
   sortKey: "startDate",
@@ -32,6 +36,7 @@ export function filterItems(items: TeleplayItem[], f: FilterState): TeleplayItem
       if (!haystack.includes(q)) return false;
     }
     if (f.state !== "all" && item.state !== f.state) return false;
+    if (f.category !== "all" && item.category !== f.category) return false;
     if (f.genre !== null && !item.genres.includes(f.genre)) return false;
     if (f.country !== null && !item.countries.includes(f.country)) return false;
     return true;
@@ -48,8 +53,8 @@ function sortValue(item: TeleplayItem, key: SortKey): string | number | null | u
       return item.myRating;
     case "title":
       return item.title;
-    case "createTime":
-      return item.createTime;
+    case "addedDate":
+      return item.addedDate;
   }
 }
 
@@ -88,6 +93,12 @@ export function countByState(items: TeleplayItem[]): Record<StateFilter, number>
   for (const item of items) {
     if (item.state) counts[item.state] += 1;
   }
+  return counts;
+}
+
+export function countByCategory(items: TeleplayItem[]): Record<CategoryFilter, number> {
+  const counts: Record<CategoryFilter, number> = { all: items.length, movie: 0, tv: 0, anime: 0, book: 0 };
+  for (const item of items) counts[item.category] += 1;
   return counts;
 }
 

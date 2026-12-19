@@ -1,7 +1,9 @@
 <script lang="ts">
+  import { CATEGORY_LABELS, MEDIA_CATEGORIES } from "../data/category";
   import { STATE_LABELS } from "../data/status";
   import {
     TELEPLAY_STATE_FILTERS,
+    type CategoryFilter,
     type FilterState,
     type SortDir,
     type SortKey,
@@ -11,12 +13,14 @@
   let {
     filter,
     counts,
+    categoryCounts,
     facets,
     onchange,
     onAdd,
   }: {
     filter: FilterState;
     counts: Record<StateFilter, number>;
+    categoryCounts: Record<CategoryFilter, number>;
     facets: { genres: string[]; countries: string[] };
     onchange: (patch: Partial<FilterState>) => void;
     onAdd: () => void;
@@ -31,8 +35,8 @@
     { value: "myRating:asc", label: "我的评分 · 低到高" },
     { value: "title:asc", label: "标题 · A 到 Z" },
     { value: "title:desc", label: "标题 · Z 到 A" },
-    { value: "createTime:desc", label: "最近添加" },
-    { value: "createTime:asc", label: "最早添加" },
+    { value: "addedDate:desc", label: "最近添加" },
+    { value: "addedDate:asc", label: "最早添加" },
   ];
 
   const currentSort = $derived(`${filter.sortKey}:${filter.sortDir}`);
@@ -75,6 +79,24 @@
     <button type="button" class="dt-add-btn" onclick={onAdd}>＋ 添加条目</button>
   </div>
   <div class="dt-toolbar-row dt-toolbar-filters">
+    <span class="dt-toolbar-label">类别</span>
+    <div class="dt-state-tabs dt-category-tabs">
+      <button
+        type="button"
+        class="dt-state-tab {filter.category === 'all' ? 'active' : ''}"
+        aria-pressed={filter.category === "all"}
+        onclick={() => onchange({ category: "all" })}
+      >全部<span class="dt-count">{categoryCounts.all}</span></button>
+      {#each MEDIA_CATEGORIES as cat (cat)}
+        <button
+          type="button"
+          class="dt-state-tab {filter.category === cat ? 'active' : ''}"
+          aria-pressed={filter.category === cat}
+          onclick={() => onchange({ category: cat })}
+        >{CATEGORY_LABELS[cat]}<span class="dt-count">{categoryCounts[cat]}</span></button>
+      {/each}
+    </div>
+    <div class="dt-toolbar-spacer"></div>
     <select
       class="dt-select"
       aria-label="类型"

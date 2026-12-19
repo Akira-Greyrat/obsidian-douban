@@ -1,5 +1,14 @@
-import type { DoubanSubjectDetail, TeleplayItem, TeleplayState } from "../types";
+import type { DoubanSubjectDetail, MediaCategory, TeleplayItem, TeleplayState } from "../types";
+import { categoryToFrontmatterType, inferCategory } from "./category";
 import { normalizeDate, normalizeState, starsFromScore } from "./status";
+
+export type NoteDirKind = "movie" | "teleplay" | "book";
+
+function dateFromCreateTime(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const head = value.trim().slice(0, 10);
+  return normalizeDate(head);
+}
 
 export type FrontmatterValue = string | number | string[] | null;
 
@@ -79,7 +88,9 @@ export function itemFromNote(
   file: { path: string; basename: string },
   fm: Record<string, unknown>,
   coverSrc: string | null,
+  dir: NoteDirKind,
 ): TeleplayItem {
+  const genres = stringArray(fm.genre);
   const doubanIdRaw = fm.doubanId;
   const doubanId =
     typeof doubanIdRaw === "string" || typeof doubanIdRaw === "number"
@@ -90,6 +101,7 @@ export function itemFromNote(
     path: file.path,
     basename: file.basename,
     title: strOrNull(fm.title) ?? file.basename,
+    category: inferCategory({ fmCategory: fm.category, type: fm.type, genres, dir }),
     originalTitle: strOrNull(fm.originalTitle),
     aliases: stringArray(fm.aliases),
     doubanId,
@@ -97,16 +109,18 @@ export function itemFromNote(
     state: normalizeState(fm.state),
     startDate: normalizeDate(fm.startDate),
     finishDate: normalizeDate(fm.finishDate),
+    addedDate: normalizeDate(fm.addedDate) ?? dateFromCreateTime(fm.createTime),
     myRating: integerOrNull(fm.myRating, 1, 5),
     doubanScore: numberOrNull(fm.score, 0, 10),
     episode: integerOrNull(fm.episode, 1, 100000),
     datePublished: strOrNull(fm.datePublished),
-    genres: stringArray(fm.genre),
+    genres,
     countries: stringArray(fm.country),
     time: strOrNull(fm.time),
     desc: strOrNull(fm.desc),
     director: stringArray(fm.director),
     actor: stringArray(fm.actor),
+    author: stringArray(fm.author),
     collectionDate: strOrNull(fm.collectionDate),
     createTime: strOrNull(fm.createTime),
     coverSrc,
@@ -115,12 +129,20 @@ export function itemFromNote(
 
 export function buildImportedFields(
   detail: DoubanSubjectDetail,
-  opts: { state: TeleplayState; startDate: string | null; finishDate: string | null; createTime: string },
+  opts: {
+    category: MediaCategory;
+    state: TeleplayState;
+    startDate: string | null;
+    finishDate: string | null;
+    createTime: string;
+    addedDate: string;
+  },
 ): Record<string, FrontmatterValue> {
   return {
     doubanId: detail.doubanId,
     title: detail.title,
-    type: "teleplay",
+    type: categoryToFrontmatterType(opts.category),
+    category: opts.category,
     score: detail.score,
     scoreStar: starsFromScore(detail.score),
     myRating: null,
@@ -130,7 +152,7 @@ export function buildImportedFields(
     datePublished: detail.datePublished,
     director: detail.director,
     actor: detail.actor,
-    author: [],
+    author: detail.author,
     tags: [],
     state: opts.state,
     url: detail.url,
@@ -143,6 +165,7 @@ export function buildImportedFields(
     startDate: opts.startDate,
     finishDate: opts.finishDate,
     createTime: opts.createTime,
+    addedDate: opts.addedDate,
     collectionDate: "",
     desc: detail.desc,
   };

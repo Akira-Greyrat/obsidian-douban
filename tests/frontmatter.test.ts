@@ -55,22 +55,28 @@ describe("itemFromNote", () => {
         datePublished: "2023-05-28",
         score: "8.5",
         aliases: ["x"],
+        author: ["作者甲"],
         tags: [],
         url: "https://movie.douban.com/subject/36247982/",
         createTime: "2026-06-06 09:25:41",
+        addedDate: "2026-12-20",
         collectionDate: "2023-10-26",
       },
       "app://local/cover.jpg",
+      "teleplay",
     );
 
     expect(item.path).toBe("500-Template/teleplay/a.md");
     expect(item.basename).toBe("a");
     expect(item.doubanId).toBe("36247982");
     expect(item.title).toBe("0.5的男人");
+    expect(item.category).toBe("tv");
     expect(item.state).toBe("collect");
     expect(item.myRating).toBe(4);
+    expect(item.author).toEqual(["作者甲"]);
     expect(item.startDate).toBeNull();
     expect(item.finishDate).toBeNull();
+    expect(item.addedDate).toBe("2026-12-20");
     expect(item.genres).toEqual(["剧情"]);
     expect(item.countries).toEqual(["日本"]);
     expect(item.episode).toBe(5);
@@ -84,8 +90,11 @@ describe("itemFromNote", () => {
   });
 
   it("falls back safely for missing or invalid fields", () => {
-    const bare = itemFromNote({ path: "p/x.md", basename: "x" }, {}, null);
+    const bare = itemFromNote({ path: "p/x.md", basename: "x" }, {}, null, "book");
     expect(bare.title).toBe("x");
+    expect(bare.category).toBe("book");
+    expect(bare.addedDate).toBeNull();
+    expect(bare.author).toEqual([]);
     expect(bare.state).toBeNull();
     expect(bare.myRating).toBeNull();
     expect(bare.episode).toBeNull();
@@ -104,12 +113,25 @@ describe("itemFromNote", () => {
       { path: "p/y.md", basename: "y" },
       { title: "T", state: "watched", myRating: 9, episode: "0", score: "abc", startDate: "2023-02-30" },
       null,
+      "teleplay",
     );
     expect(invalid.state).toBeNull();
     expect(invalid.myRating).toBeNull();
     expect(invalid.episode).toBeNull();
     expect(invalid.doubanScore).toBeNull();
     expect(invalid.startDate).toBeNull();
+    expect(invalid.category).toBe("tv");
+  });
+
+  it("derives anime category from genre and addedDate from createTime when addedDate is missing", () => {
+    const item = itemFromNote(
+      { path: "p/a.md", basename: "a" },
+      { title: "孤独摇滚！", type: "teleplay", genre: ["动画", "音乐"], createTime: "2026-06-06 09:25:41" },
+      null,
+      "teleplay",
+    );
+    expect(item.category).toBe("anime");
+    expect(item.addedDate).toBe("2026-06-06");
   });
 });
 
@@ -125,6 +147,7 @@ describe("sameDoubanId", () => {
 
 const detail: DoubanSubjectDetail = {
   doubanId: "36247982",
+  category: "tv",
   type: "tv",
   title: "0.5的男人",
   originalTitle: "0.5の男",
@@ -134,6 +157,7 @@ const detail: DoubanSubjectDetail = {
   datePublished: "2023-05-28",
   director: ["冲田修一"],
   actor: ["松田龙平"],
+  author: [],
   aliases: ["0.5 no Otoko"],
   countries: ["日本"],
   languages: ["日语"],
@@ -147,15 +171,18 @@ const detail: DoubanSubjectDetail = {
 describe("buildImportedFields", () => {
   it("builds the full frontmatter payload for a new teleplay note", () => {
     const fields = buildImportedFields(detail, {
+      category: "tv",
       state: "do",
       startDate: "2026-12-20",
       finishDate: null,
       createTime: "2026-12-20 08:00:00",
+      addedDate: "2026-12-20",
     });
     expect(fields).toEqual({
       doubanId: "36247982",
       title: "0.5的男人",
       type: "teleplay",
+      category: "tv",
       score: 8.6,
       scoreStar: "★★★★",
       myRating: null,
@@ -178,9 +205,22 @@ describe("buildImportedFields", () => {
       startDate: "2026-12-20",
       finishDate: null,
       createTime: "2026-12-20 08:00:00",
+      addedDate: "2026-12-20",
       collectionDate: "",
       desc: "立花一家",
     });
+  });
+
+  it("writes book fields with type book, category book and author", () => {
+    const fields = buildImportedFields(
+      { ...detail, category: "book", type: "book", title: "三体Ⅱ", originalTitle: "黑暗森林", author: ["刘慈欣"], genres: [], director: [], actor: [], episodeCount: null, durations: [], desc: "三体人" },
+      { category: "book", state: "wish", startDate: null, finishDate: null, createTime: "2026-12-20 08:00:00", addedDate: "2026-12-20" },
+    );
+    expect(fields.type).toBe("book");
+    expect(fields.category).toBe("book");
+    expect(fields.author).toEqual(["刘慈欣"]);
+    expect(fields.addedDate).toBe("2026-12-20");
+    expect(fields.title).toBe("三体Ⅱ");
   });
 });
 

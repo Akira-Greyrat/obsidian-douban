@@ -70,10 +70,10 @@ describe("findNoteByDoubanId", () => {
       ],
     });
     const app = fake.app as unknown as App;
-    expect(findNoteByDoubanId(app, "500-Template/teleplay", "36247982")?.path).toBe(
+    expect(findNoteByDoubanId(app, ["500-Template/teleplay", "500-Template/movie", "500-Template/book"], "36247982")?.path).toBe(
       "500-Template/teleplay/a.md",
     );
-    expect(findNoteByDoubanId(app, "500-Template/teleplay", "999")).toBeNull();
+    expect(findNoteByDoubanId(app, ["500-Template/teleplay", "500-Template/movie", "500-Template/book"], "999")).toBeNull();
   });
 });
 
@@ -102,6 +102,8 @@ describe("scanTeleplays", () => {
     });
     const items = scanTeleplays(fake.app as unknown as App, {
       notesDir: "500-Template/teleplay",
+      movieDir: "500-Template/movie",
+      bookDir: "500-Template/book",
       assetsDir: "500-Template/assets",
     });
     expect(items.map((i) => i.path)).toEqual(["500-Template/teleplay/p.md"]);
@@ -112,6 +114,33 @@ describe("scanTeleplays", () => {
     expect(items[0].myRating).toBe(4);
     expect(items[0].datePublished).toBe("2026-01-01");
     expect(items[0].doubanId).toBe("36247982");
+    expect(items[0].category).toBe("tv");
+    expect(items[0].addedDate).toBeNull();
+  });
+
+  it("scans movie, teleplay and book directories with inferred categories and addedDate fallback", () => {
+    const fake = createFakeApp({
+      notes: [
+        { path: "500-Template/teleplay/anime.md", fm: { title: "孤独摇滚！", type: "teleplay", genre: ["动画", "音乐"], addedDate: "2026-12-20", createTime: "2026-06-06 09:25:41" } },
+        { path: "500-Template/movie/七宗罪.md", fm: { title: "七宗罪", type: "movie", genre: ["剧情"], createTime: "2026-06-07 10:00:00" } },
+        { path: "500-Template/book/三体.md", fm: { tags: ["books"], author: "刘慈欣", scoreStar: "★★★★", desc: "科幻" } },
+      ],
+    });
+    const items = scanTeleplays(fake.app as unknown as App, {
+      notesDir: "500-Template/teleplay",
+      movieDir: "500-Template/movie",
+      bookDir: "500-Template/book",
+      assetsDir: "500-Template/assets",
+    });
+    const byPath = Object.fromEntries(items.map((i) => [i.path, i]));
+    expect(items).toHaveLength(3);
+    expect(byPath["500-Template/teleplay/anime.md"].category).toBe("anime");
+    expect(byPath["500-Template/teleplay/anime.md"].addedDate).toBe("2026-12-20");
+    expect(byPath["500-Template/movie/七宗罪.md"].category).toBe("movie");
+    expect(byPath["500-Template/movie/七宗罪.md"].addedDate).toBe("2026-06-07");
+    expect(byPath["500-Template/book/三体.md"].category).toBe("book");
+    expect(byPath["500-Template/book/三体.md"].title).toBe("三体");
+    expect(byPath["500-Template/book/三体.md"].addedDate).toBeNull();
   });
 
   it("leaves coverSrc null when no matching asset exists", () => {
@@ -120,6 +149,8 @@ describe("scanTeleplays", () => {
     });
     const items = scanTeleplays(fake.app as unknown as App, {
       notesDir: "500-Template/teleplay",
+      movieDir: "500-Template/movie",
+      bookDir: "500-Template/book",
       assetsDir: "500-Template/assets",
     });
     expect(items[0].coverSrc).toBeNull();

@@ -1,9 +1,12 @@
 export type TeleplayState = "wish" | "do" | "collect";
 
+export type MediaCategory = "movie" | "tv" | "anime" | "book";
+
 export interface TeleplayItem {
   path: string;
   basename: string;
   title: string;
+  category: MediaCategory;
   originalTitle: string | null;
   aliases: string[];
   doubanId: string | null;
@@ -11,6 +14,7 @@ export interface TeleplayItem {
   state: TeleplayState | null;
   startDate: string | null;
   finishDate: string | null;
+  addedDate: string | null;
   myRating: number | null;
   doubanScore: number | null;
   episode: number | null;
@@ -21,6 +25,7 @@ export interface TeleplayItem {
   desc: string | null;
   director: string[];
   actor: string[];
+  author: string[];
   collectionDate: string | null;
   createTime: string | null;
   coverSrc: string | null;
@@ -36,6 +41,7 @@ export interface TeleplayPatch {
 export interface DoubanSearchResult {
   id: string;
   title: string;
+  category: MediaCategory;
   subtitle: string | null;
   year: string | null;
   episode: string | null;
@@ -45,7 +51,8 @@ export interface DoubanSearchResult {
 
 export interface DoubanSubjectDetail {
   doubanId: string;
-  type: "tv" | "movie";
+  category: MediaCategory;
+  type: "tv" | "movie" | "book";
   title: string;
   originalTitle: string | null;
   year: string | null;
@@ -54,6 +61,7 @@ export interface DoubanSubjectDetail {
   datePublished: string | null;
   director: string[];
   actor: string[];
+  author: string[];
   aliases: string[];
   countries: string[];
   languages: string[];

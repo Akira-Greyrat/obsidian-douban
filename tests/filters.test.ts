@@ -4,6 +4,7 @@ import {
   DEFAULT_FILTER,
   applyFilterState,
   collectFacets,
+  countByCategory,
   countByState,
   filterItems,
   sortItems,
@@ -14,6 +15,7 @@ function item(partial: Partial<TeleplayItem>): TeleplayItem {
     path: "500-Template/teleplay/x.md",
     basename: "x",
     title: "x",
+    category: "tv",
     originalTitle: null,
     aliases: [],
     doubanId: null,
@@ -21,6 +23,7 @@ function item(partial: Partial<TeleplayItem>): TeleplayItem {
     state: null,
     startDate: null,
     finishDate: null,
+    addedDate: null,
     myRating: null,
     doubanScore: null,
     episode: null,
@@ -31,6 +34,7 @@ function item(partial: Partial<TeleplayItem>): TeleplayItem {
     desc: null,
     director: [],
     actor: [],
+    author: [],
     collectionDate: null,
     createTime: null,
     coverSrc: null,
@@ -41,6 +45,8 @@ function item(partial: Partial<TeleplayItem>): TeleplayItem {
 const a = item({
   path: "a",
   title: "孤独摇滚！",
+  category: "anime",
+  addedDate: "2026-03-01",
   originalTitle: "ぼっち・ざ・ろっく！",
   aliases: ["Bocchi"],
   state: "collect",
@@ -54,6 +60,7 @@ const a = item({
 const b = item({
   path: "b",
   title: "0.5的男人",
+  addedDate: "2026-12-01",
   originalTitle: "0.5の男",
   state: "do",
   startDate: "2026-12-01",
@@ -92,6 +99,11 @@ describe("filterItems", () => {
     expect(paths(filterItems(data, { ...DEFAULT_FILTER, state: "do" }))).toEqual(["b"]);
     expect(filterItems(data, { ...DEFAULT_FILTER, state: "all" })).toHaveLength(4);
   });
+  it("filters by media category", () => {
+    expect(paths(filterItems(data, { ...DEFAULT_FILTER, category: "anime" }))).toEqual(["a"]);
+    expect(filterItems(data, { ...DEFAULT_FILTER, category: "all" })).toHaveLength(4);
+    expect(filterItems(data, { ...DEFAULT_FILTER, category: "book" })).toEqual([]);
+  });
   it("filters by genre and country", () => {
     expect(paths(filterItems(data, { ...DEFAULT_FILTER, genre: "剧情" }))).toEqual(["b", "c", "d"]);
     expect(paths(filterItems(data, { ...DEFAULT_FILTER, country: "日本" }))).toEqual(["a", "b"]);
@@ -106,6 +118,9 @@ describe("sortItems", () => {
   it("sorts by myRating with missing values last", () => {
     expect(paths(sortItems(data, "myRating", "desc"))[0]).toBe("a");
     expect(paths(sortItems(data, "myRating", "desc")).slice(1)).toEqual(["b", "c", "d"]);
+  });
+  it("sorts by addedDate with missing values last", () => {
+    expect(paths(sortItems(data, "addedDate", "desc"))).toEqual(["b", "a", "c", "d"]);
   });
   it("sorts titles ascending, digits before Chinese", () => {
     expect(paths(sortItems(data, "title", "asc"))[0]).toBe("b");
@@ -123,6 +138,12 @@ describe("applyFilterState", () => {
 describe("countByState", () => {
   it("counts each state and the total", () => {
     expect(countByState(data)).toEqual({ all: 4, wish: 1, do: 1, collect: 1 });
+  });
+});
+
+describe("countByCategory", () => {
+  it("counts each media category and the total", () => {
+    expect(countByCategory(data)).toEqual({ all: 4, movie: 0, tv: 3, anime: 1, book: 0 });
   });
 });
 

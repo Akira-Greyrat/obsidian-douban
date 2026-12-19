@@ -14,6 +14,7 @@ import { importDoubanSubject } from "../src/douban/import";
 
 const detail: DoubanSubjectDetail = {
   doubanId: "36247982",
+  category: "tv",
   type: "tv",
   title: "0.5的男人",
   originalTitle: "0.5の男",
@@ -23,6 +24,7 @@ const detail: DoubanSubjectDetail = {
   datePublished: "2023-05-28",
   director: ["冲田修一"],
   actor: ["松田龙平"],
+  author: [],
   aliases: ["0.5 no Otoko"],
   countries: ["日本"],
   languages: ["日语"],
@@ -35,6 +37,8 @@ const detail: DoubanSubjectDetail = {
 
 const opts = {
   notesDir: "500-Template/teleplay",
+  movieDir: "500-Template/movie",
+  bookDir: "500-Template/book",
   assetsDir: "500-Template/assets",
   defaultState: "do" as const,
   cookie: "",
@@ -58,7 +62,10 @@ describe("importDoubanSubject", () => {
     expect(res).toEqual({ path: "500-Template/teleplay/0.5的男人.md", existed: false });
     const content = fake.getContent(res.path)!;
     expect(content).toContain("state: do");
+    expect(content).toContain("category: tv");
+    expect(content).toContain("type: teleplay");
     expect(content).toContain(`startDate: "${todayIso()}"`);
+    expect(content).toContain(`addedDate: "${todayIso()}"`);
     expect(content).toContain("finishDate:");
     expect(content).toContain("![image](../assets/0.5%E7%9A%84%E7%94%B7%E4%BA%BA.jpg)");
     expect(fake.getBinary("500-Template/assets/0.5的男人.jpg")?.byteLength).toBe(3);
@@ -100,6 +107,69 @@ describe("importDoubanSubject", () => {
     );
     expect(fake.created).toEqual([]);
     expect(fake.createdFolders).toEqual([]);
+  });
+
+  it("imports books into the book directory with type/category book, author and addedDate", async () => {
+    const fake = createFakeApp();
+    mockedFetch.mockResolvedValue({
+      ...detail,
+      doubanId: "3066477",
+      category: "book",
+      type: "book",
+      title: "三体Ⅱ",
+      originalTitle: "黑暗森林",
+      author: ["刘慈欣"],
+      genres: [],
+      director: [],
+      actor: [],
+      episodeCount: null,
+      durations: [],
+      desc: "三体人",
+      url: "https://book.douban.com/subject/3066477/",
+    });
+    mockedImage.mockRejectedValue(new Error("offline"));
+
+    const res = await importDoubanSubject(fake.app as unknown as App, "3066477", opts);
+
+    expect(res).toEqual({ path: "500-Template/book/三体Ⅱ.md", existed: false });
+    const content = fake.getContent(res.path)!;
+    expect(content).toContain("type: book");
+    expect(content).toContain("category: book");
+    expect(content).toContain("author:");
+    expect(content).toContain("  - 刘慈欣");
+    expect(content).toContain(`addedDate: "${todayIso()}"`);
+    expect(fake.createdFolders).toContain("500-Template/book");
+  });
+
+  it("imports movies into the movie directory with category movie", async () => {
+    const fake = createFakeApp();
+    mockedFetch.mockResolvedValue({
+      ...detail,
+      doubanId: "1292223",
+      category: "movie",
+      type: "movie",
+      title: "七宗罪",
+      episodeCount: null,
+      durations: ["127分钟"],
+    });
+    mockedImage.mockRejectedValue(new Error("offline"));
+
+    const res = await importDoubanSubject(fake.app as unknown as App, "1292223", opts);
+
+    expect(res).toEqual({ path: "500-Template/movie/七宗罪.md", existed: false });
+    const content = fake.getContent(res.path)!;
+    expect(content).toContain("type: movie");
+    expect(content).toContain("category: movie");
+    expect(content).toContain(`addedDate: "${todayIso()}"`);
+  });
+
+  it("detects duplicates across movie, book and teleplay directories", async () => {
+    const fake = createFakeApp({
+      notes: [{ path: "500-Template/book/三体Ⅱ.md", fm: { doubanId: 3066477, title: "三体Ⅱ" } }],
+    });
+    const res = await importDoubanSubject(fake.app as unknown as App, "3066477", opts);
+    expect(res).toEqual({ path: "500-Template/book/三体Ⅱ.md", existed: true });
+    expect(mockedFetch).not.toHaveBeenCalled();
   });
 
   it("quotes numeric-looking titles in generated frontmatter", async () => {

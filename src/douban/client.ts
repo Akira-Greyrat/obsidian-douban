@@ -1,6 +1,6 @@
 import { requestUrl } from "obsidian";
 import type { DoubanSearchResult, DoubanSubjectDetail } from "../types";
-import { mapRexxarSubject, parseRexxarSearch, parseSearchResults } from "./parse";
+import { mapRexxarBook, mapRexxarSubject, parseRexxarSearch, parseSearchResults } from "./parse";
 
 const MOBILE_UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
@@ -49,12 +49,13 @@ export async function searchDouban(query: string, cookie: string): Promise<Douba
 export async function fetchSubjectDetail(doubanId: string, cookie: string): Promise<DoubanSubjectDetail> {
   const id = doubanId.trim();
   if (!/^\d+$/.test(id)) throw new Error("豆瓣条目 ID 不正确");
-  for (const kind of ["tv", "movie"] as const) {
+  for (const kind of ["tv", "movie", "book"] as const) {
     const url = `https://m.douban.com/rexxar/api/v2/${kind}/${id}?for_mobile=1`;
     try {
       const resp = await requestUrl({ url, headers: buildHeaders(cookie), throw: false });
       if (resp.status < 200 || resp.status >= 300) continue;
-      return mapRexxarSubject(JSON.parse(resp.text));
+      const json: unknown = JSON.parse(resp.text);
+      return kind === "book" ? mapRexxarBook(json) : mapRexxarSubject(json);
     } catch {
       // try the next subject kind
     }
