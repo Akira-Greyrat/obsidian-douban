@@ -64,21 +64,9 @@
       value={filter.query}
       oninput={(e) => onchange({ query: e.currentTarget.value })}
     />
-    <div class="dt-state-tabs">
-      {#each TELEPLAY_STATE_FILTERS as key (key)}
-        <button
-          type="button"
-          class="dt-state-tab {filter.state === key ? 'active' : ''}"
-          aria-pressed={filter.state === key}
-          onclick={() => onchange({ state: key })}
-        >
-          {stateLabel(key)}<span class="dt-count">{counts[key]}</span>
-        </button>
-      {/each}
-    </div>
-    <div class="dt-toolbar-spacer"></div>
     <button type="button" class="dt-add-btn" onclick={onAdd}>＋ 添加条目</button>
   </div>
+
   <div class="dt-toolbar-row dt-toolbar-filters">
     <span class="dt-toolbar-label">类别</span>
     <div class="dt-state-tabs dt-category-tabs">
@@ -120,5 +108,21 @@
       options={sortOptions}
       onchange={changeSort}
     />
+  </div>
+
+  <div class="dt-toolbar-row dt-toolbar-filters dt-toolbar-status">
+    <span class="dt-toolbar-label">状态</span>
+    <div class="dt-state-tabs dt-status-tabs">
+      {#each TELEPLAY_STATE_FILTERS as key (key)}
+        <button
+          type="button"
+          class="dt-state-tab {filter.state === key ? 'active' : ''}"
+          aria-pressed={filter.state === key}
+          onclick={() => onchange({ state: key })}
+        >
+          {stateLabel(key)}<span class="dt-count">{counts[key]}</span>
+        </button>
+      {/each}
+    </div>
   </div>
 </div>

@@ -46,9 +46,10 @@
 }
 
 .dt-app .dt-search {
-  flex: 1 1 240px;
+  flex: 1 1 260px;
   min-width: 180px;
-  max-width: 440px;
+  max-width: none;
+  width: auto;
   height: 34px;
   padding: 0 14px;
   border: 1px solid var(--dt-border);

@@ -111,6 +111,19 @@ describe("filterItems", () => {
   });
 });
 
+describe("compound filters", () => {
+  it("supports category + state together, e.g. wish + movie", () => {
+    const list = [
+      item({ path: "e", title: "想看电影", category: "movie", state: "wish" }),
+      item({ path: "f", title: "在追电影", category: "movie", state: "do" }),
+      item({ path: "g", title: "想看书", category: "book", state: "wish" }),
+    ];
+    expect(paths(filterItems(list, { ...DEFAULT_FILTER, state: "wish", category: "movie" }))).toEqual(["e"]);
+    expect(paths(filterItems(list, { ...DEFAULT_FILTER, state: "wish", category: "all" }))).toEqual(["e", "g"]);
+    expect(paths(filterItems(list, { ...DEFAULT_FILTER, state: "all", category: "movie" }))).toEqual(["e", "f"]);
+  });
+});
+
 describe("sortItems", () => {
   it("sorts by startDate with missing values last in both directions", () => {
     expect(paths(sortItems(data, "startDate", "desc"))).toEqual(["b", "a", "c", "d"]);
