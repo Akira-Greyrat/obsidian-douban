@@ -12,10 +12,12 @@
     type FilterState,
   } from "../data/filters";
   import { scanTeleplays, updateTeleplay } from "../data/notes";
+  import { importDoubanSubject, type ImportOptions } from "../douban/import";
   import { applyStatusChange, isValidIsoDate, todayIso } from "../data/status";
   import Toolbar from "./Toolbar.svelte";
   import Card from "./Card.svelte";
   import DetailPanel from "./DetailPanel.svelte";
+  import ImportPanel from "./ImportPanel.svelte";
 
   let { plugin }: { plugin: DoubanTrackerPlugin } = $props();
 
@@ -65,6 +67,22 @@
 
   function openDouban(url: string): void {
     window.open(url);
+  }
+
+  async function handleImport(doubanId: string): Promise<{ path: string; existed: boolean }> {
+    const opts: ImportOptions = {
+      notesDir: plugin.settings.notesDir,
+      assetsDir: plugin.settings.assetsDir,
+      defaultState: plugin.settings.defaultState,
+      cookie: plugin.settings.cookie,
+    };
+    const res = await importDoubanSubject(app, doubanId, opts);
+    refresh();
+    if (!res.existed) {
+      const name = res.path.split("/").pop()?.replace(/\.md$/, "") ?? "";
+      new Notice(`已导入：${name}`);
+    }
+    return res;
   }
 
   async function handleUpdate(patch: TeleplayPatch): Promise<void> {
@@ -147,6 +165,15 @@
       onOpenUrl={() => {
         if (selected.url) openDouban(selected.url);
       }}
+    />
+  {/if}
+
+  {#if showImport}
+    <ImportPanel
+      cookie={plugin.settings.cookie}
+      onClose={() => (showImport = false)}
+      onOpenNote={(path) => void openNote(path)}
+      onImport={handleImport}
     />
   {/if}
 </div>
