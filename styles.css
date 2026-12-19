@@ -1682,3 +1682,37 @@ to {
 .douban-tracker-settings .dt-settings-seg .dt-settings-seg-btn {
   border-radius: 9px;
 }
+
+/* ---------- final corner + search width pass (reference: detail status control) ---------- */
+
+.dt-app .dt-search,
+.dt-app .dt-import-input {
+  flex: 0 1 360px;
+  width: 360px;
+  max-width: 360px;
+  min-width: 180px;
+  border-radius: 10px;
+}
+
+.dt-app .dt-select-trigger,
+.dt-app .dt-add-btn,
+.dt-app .dt-clear-btn,
+.dt-app .dt-btn,
+.dt-app .dt-step-btn,
+.dt-app .dt-date-input,
+.dt-app .dt-progress-input,
+.dt-app .dt-select-option {
+  border-radius: 10px;
+}
+
+.dt-app .dt-state-tabs {
+  border-radius: 12px;
+}
+
+.dt-app .dt-state-tab {
+  border-radius: 8px;
+}
+
+.dt-app .dt-import-submit {
+  border-radius: 10px;
+}
