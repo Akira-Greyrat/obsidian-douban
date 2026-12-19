@@ -1,3 +1,402 @@
 .douban-tracker-view {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.dt-app {
+  --dt-radius: var(--radius-m, 10px);
+  --dt-border: var(--background-modifier-border);
+  --dt-muted: var(--text-muted);
+  --dt-star: #f5b301;
+  --dt-blue: var(--color-blue, #3b82f6);
+  --dt-green: var(--color-green, #22c55e);
+  --dt-orange: var(--color-orange, #f59e0b);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-size: var(--font-ui-medium, 14px);
+}
+
+/* ---------- toolbar ---------- */
+
+.dt-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 20px 12px;
+  background: var(--background-primary);
+  border-bottom: 1px solid var(--dt-border);
+}
+
+.dt-toolbar-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dt-toolbar-spacer {
+  flex: 1;
+}
+
+.dt-search {
+  flex: 1 1 240px;
+  min-width: 180px;
+  max-width: 440px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--dt-border);
+  border-radius: 999px;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-size: 13px;
+}
+
+.dt-search::placeholder {
+  color: var(--text-faint, var(--dt-muted));
+}
+
+.dt-search:focus,
+.dt-select:focus {
+  outline: none;
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 25%, transparent);
+}
+
+.dt-state-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--dt-border);
+  border-radius: 999px;
+  background: var(--background-secondary);
+}
+
+.dt-state-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  margin: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--dt-muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.dt-state-tab:hover {
+  color: var(--text-normal);
+  background: transparent;
+}
+
+.dt-state-tab.active {
+  background: color-mix(in srgb, var(--interactive-accent) 18%, transparent);
+  color: var(--interactive-accent);
+  font-weight: 600;
+}
+
+.dt-count {
+  font-size: 11px;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+.dt-add-btn {
+  height: 34px;
+  padding: 0 15px;
+  margin: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 140ms ease, transform 140ms ease;
+}
+
+.dt-add-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.dt-add-btn:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+.dt-toolbar-filters {
+  gap: 8px;
+}
+
+.dt-select {
+  height: 30px;
+  padding: 0 26px 0 10px;
+  border: 1px solid var(--dt-border);
+  border-radius: 8px;
+  background-color: var(--background-secondary);
+  color: var(--text-normal);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+/* ---------- grid & cards ---------- */
+
+.dt-grid-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.dt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 18px 16px;
+  padding: 18px 20px 40px;
+  align-items: start;
+}
+
+.dt-card {
+  display: flex;
+  flex-direction: column;
   padding: 0;
+  margin: 0;
+  border: 1px solid var(--dt-border);
+  border-radius: var(--dt-radius);
+  background: var(--background-secondary);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.dt-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.18);
+  border-color: color-mix(in srgb, var(--interactive-accent) 45%, var(--dt-border));
+}
+
+.dt-card:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+  transform: translateY(-3px);
+}
+
+.dt-card-cover {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  background: var(--background-modifier-hover);
+  overflow: hidden;
+}
+
+.dt-card-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dt-cover-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: #fff;
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+}
+
+.dt-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+
+.dt-state-do {
+  background: color-mix(in srgb, var(--dt-blue) 82%, #000);
+}
+
+.dt-state-collect {
+  background: color-mix(in srgb, var(--dt-green) 76%, #000);
+}
+
+.dt-state-wish {
+  background: color-mix(in srgb, var(--dt-orange) 86%, #000);
+}
+
+.dt-state-none {
+  background: color-mix(in srgb, var(--dt-muted) 85%, #000);
+}
+
+.dt-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px 12px;
+  min-width: 0;
+}
+
+.dt-card-title {
+  min-height: 2.7em;
+  color: var(--text-normal);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+.dt-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 18px;
+  color: var(--dt-muted);
+  font-size: 12px;
+}
+
+.dt-card-date {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- stars ---------- */
+
+.dt-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  color: var(--dt-star);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.dt-stars-sm {
+  font-size: 12px;
+}
+
+.dt-stars-md {
+  font-size: 16px;
+}
+
+.dt-stars-lg {
+  font-size: 26px;
+}
+
+.dt-star-btn {
+  padding: 0 2px;
+  margin: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-faint, #b8b8b8);
+  font-size: inherit;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 120ms ease, color 120ms ease;
+}
+
+.dt-star-btn:hover {
+  background: transparent;
+  transform: scale(1.15);
+}
+
+.dt-star-btn.filled {
+  color: var(--dt-star);
+}
+
+.dt-star-btn:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- empty state ---------- */
+
+.dt-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 72px 24px;
+  text-align: center;
+  color: var(--dt-muted);
+}
+
+.dt-empty-title {
+  color: var(--text-normal);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.dt-empty-desc {
+  font-size: 13px;
+  max-width: 320px;
+  line-height: 1.6;
+}
+
+.dt-clear-btn {
+  margin-top: 8px;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--dt-border);
+  border-radius: 999px;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dt-clear-btn:hover {
+  border-color: var(--interactive-accent);
+  color: var(--interactive-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dt-card,
+  .dt-state-tab,
+  .dt-add-btn,
+  .dt-star-btn {
+    transition: none;
+  }
+  .dt-card:hover,
+  .dt-card:focus-visible,
+  .dt-add-btn:hover,
+  .dt-star-btn:hover {
+    transform: none;
+  }
 }

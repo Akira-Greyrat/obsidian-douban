@@ -1,0 +1,111 @@
+<script lang="ts">
+  import { STATE_LABELS } from "../data/status";
+  import {
+    TELEPLAY_STATE_FILTERS,
+    type FilterState,
+    type SortDir,
+    type SortKey,
+    type StateFilter,
+  } from "../data/filters";
+
+  let {
+    filter,
+    counts,
+    facets,
+    onchange,
+    onAdd,
+  }: {
+    filter: FilterState;
+    counts: Record<StateFilter, number>;
+    facets: { genres: string[]; countries: string[] };
+    onchange: (patch: Partial<FilterState>) => void;
+    onAdd: () => void;
+  } = $props();
+
+  const sortOptions: { value: string; label: string }[] = [
+    { value: "startDate:desc", label: "开始日期 · 新到旧" },
+    { value: "startDate:asc", label: "开始日期 · 旧到新" },
+    { value: "finishDate:desc", label: "看完日期 · 新到旧" },
+    { value: "finishDate:asc", label: "看完日期 · 旧到新" },
+    { value: "myRating:desc", label: "我的评分 · 高到低" },
+    { value: "myRating:asc", label: "我的评分 · 低到高" },
+    { value: "title:asc", label: "标题 · A 到 Z" },
+    { value: "title:desc", label: "标题 · Z 到 A" },
+    { value: "createTime:desc", label: "最近添加" },
+    { value: "createTime:asc", label: "最早添加" },
+  ];
+
+  const currentSort = $derived(`${filter.sortKey}:${filter.sortDir}`);
+
+  function changeSort(value: string): void {
+    const idx = value.indexOf(":");
+    const sortKey = value.slice(0, idx) as SortKey;
+    const sortDir = value.slice(idx + 1) as SortDir;
+    onchange({ sortKey, sortDir });
+  }
+
+  function stateLabel(key: StateFilter): string {
+    return key === "all" ? "全部" : STATE_LABELS[key];
+  }
+</script>
+
+<div class="dt-toolbar">
+  <div class="dt-toolbar-row">
+    <input
+      class="dt-search"
+      type="search"
+      placeholder="搜索标题、原名、别名…"
+      aria-label="搜索追番追剧"
+      value={filter.query}
+      oninput={(e) => onchange({ query: e.currentTarget.value })}
+    />
+    <div class="dt-state-tabs">
+      {#each TELEPLAY_STATE_FILTERS as key (key)}
+        <button
+          type="button"
+          class="dt-state-tab {filter.state === key ? 'active' : ''}"
+          aria-pressed={filter.state === key}
+          onclick={() => onchange({ state: key })}
+        >
+          {stateLabel(key)}<span class="dt-count">{counts[key]}</span>
+        </button>
+      {/each}
+    </div>
+    <div class="dt-toolbar-spacer"></div>
+    <button type="button" class="dt-add-btn" onclick={onAdd}>＋ 添加条目</button>
+  </div>
+  <div class="dt-toolbar-row dt-toolbar-filters">
+    <select
+      class="dt-select"
+      aria-label="类型"
+      value={filter.genre ?? ""}
+      onchange={(e) => onchange({ genre: e.currentTarget.value || null })}
+    >
+      <option value="">全部类型</option>
+      {#each facets.genres as g (g)}
+        <option value={g}>{g}</option>
+      {/each}
+    </select>
+    <select
+      class="dt-select"
+      aria-label="国家/地区"
+      value={filter.country ?? ""}
+      onchange={(e) => onchange({ country: e.currentTarget.value || null })}
+    >
+      <option value="">全部国家</option>
+      {#each facets.countries as c (c)}
+        <option value={c}>{c}</option>
+      {/each}
+    </select>
+    <select
+      class="dt-select"
+      aria-label="排序"
+      value={currentSort}
+      onchange={(e) => changeSort(e.currentTarget.value)}
+    >
+      {#each sortOptions as opt (opt.value)}
+        <option value={opt.value}>{opt.label}</option>
+      {/each}
+    </select>
+  </div>
+</div>
