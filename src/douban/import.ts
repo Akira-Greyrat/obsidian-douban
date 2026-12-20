@@ -1,6 +1,7 @@
 import { App, TFile } from "obsidian";
 import type { MediaCategory, TeleplayState } from "../types";
-import { buildImportedFields, buildNoteBody, serializeFrontmatter } from "../data/frontmatter";
+import type { CustomEntryInput } from "../data/custom";
+import { buildCustomFields, buildImportedFields, buildNoteBody, serializeFrontmatter } from "../data/frontmatter";
 import { ensureFolder, findNoteByDoubanId, findNoteByTitle } from "../data/notes";
 import { disambiguateFileName, normalizeVaultDir, relativeVaultPath, sanitizeFileName } from "../data/paths";
 import { applyStatusChange, todayIso } from "../data/status";
@@ -79,6 +80,72 @@ export async function importDoubanSubject(
     createTime: formatDateTime(new Date()),
     addedDate: today,
   });
+  const coverRelPath = coverPath ? relativeVaultPath(targetDir, coverPath) : null;
+  const content = `${serializeFrontmatter(fields)}\n${buildNoteBody(coverRelPath)}`;
+
+  try {
+    const file = await app.vault.create(notePath, content);
+    return { path: file.path, existed: false };
+  } catch (e) {
+    if (savedCover?.created) {
+      try {
+        const coverFile = app.vault.getAbstractFileByPath(savedCover.path);
+        if (coverFile instanceof TFile) await app.vault.delete(coverFile, true);
+      } catch {
+        // best effort cleanup
+      }
+    }
+    throw e;
+  }
+}
+
+export async function createCustomEntry(
+  app: App,
+  input: CustomEntryInput & { cover?: { data: ArrayBuffer; ext: string } | null },
+  opts: ImportOptions,
+): Promise<{ path: string; existed: boolean }> {
+  const dirs = {
+    notesDir: normalizeVaultDir(opts.notesDir),
+    movieDir: normalizeVaultDir(opts.movieDir),
+    bookDir: normalizeVaultDir(opts.bookDir),
+  };
+  const assetsDir = normalizeVaultDir(opts.assetsDir);
+  const targetDir = targetDirFor(input.category, dirs);
+
+  const existing = findNoteByTitle(app, targetDir, input.title);
+  if (existing) return { path: existing.path, existed: true };
+
+  const today = todayIso();
+  const status = applyStatusChange({ startDate: null, finishDate: null }, opts.defaultState, today);
+  const safeTitle = sanitizeFileName(input.title);
+  const savedCover = input.cover ? await saveCover(app, assetsDir, safeTitle, "custom", input.cover) : null;
+  const coverPath = savedCover?.path ?? null;
+
+  await ensureFolder(app, targetDir);
+  const notePath = nextNotePath(app, targetDir, safeTitle, "custom");
+
+  const fields = buildCustomFields(
+    {
+      title: input.title,
+      category: input.category,
+      originalTitle: input.originalTitle,
+      year: input.year,
+      genres: input.genres,
+      countries: input.countries,
+      director: input.director,
+      actor: input.actor,
+      author: input.author,
+      episodeCount: input.episodeCount,
+      desc: input.desc,
+    },
+    {
+      state: status.state,
+      startDate: status.startDate,
+      finishDate: status.finishDate,
+      createTime: formatDateTime(new Date()),
+      addedDate: today,
+    },
+  );
   const coverRelPath = coverPath ? relativeVaultPath(targetDir, coverPath) : null;
   const content = `${serializeFrontmatter(fields)}\n${buildNoteBody(coverRelPath)}`;
 

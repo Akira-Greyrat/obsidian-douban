@@ -14,7 +14,8 @@
   } from "../data/filters";
   import { deleteTeleplay, scanTeleplays, updateTeleplay } from "../data/notes";
   import { countFavorites, emptyFavoriteData, normalizeFavoriteData, type FavoriteData } from "../data/favorites";
-  import { importDoubanSubject, type ImportOptions } from "../douban/import";
+  import { createCustomEntry, importDoubanSubject, type ImportOptions } from "../douban/import";
+  import type { CustomEntryInput } from "../data/custom";
   import { applyStatusChangeIfChanged, isValidIsoDate, todayIso } from "../data/status";
   import Toolbar from "./Toolbar.svelte";
   import Card from "./Card.svelte";
@@ -97,8 +98,8 @@
     await plugin.saveSettings();
   }
 
-  async function handleImport(doubanId: string): Promise<{ path: string; existed: boolean }> {
-    const opts: ImportOptions = {
+  function importOptions(): ImportOptions {
+    return {
       notesDir: plugin.settings.notesDir,
       movieDir: plugin.settings.movieDir,
       bookDir: plugin.settings.bookDir,
@@ -106,11 +107,26 @@
       defaultState: plugin.settings.defaultState,
       cookie: plugin.settings.cookie,
     };
-    const res = await importDoubanSubject(app, doubanId, opts);
+  }
+
+  async function handleImport(doubanId: string): Promise<{ path: string; existed: boolean }> {
+    const res = await importDoubanSubject(app, doubanId, importOptions());
     refresh();
     if (!res.existed) {
       const name = res.path.split("/").pop()?.replace(/\.md$/, "") ?? "";
       new Notice(`已导入：${name}`);
+    }
+    return res;
+  }
+
+  async function handleCreateCustom(
+    input: CustomEntryInput & { cover?: { data: ArrayBuffer; ext: string } | null },
+  ): Promise<{ path: string; existed: boolean }> {
+    const res = await createCustomEntry(app, input, importOptions());
+    refresh();
+    if (!res.existed) {
+      const name = res.path.split("/").pop()?.replace(/\.md$/, "") ?? "";
+      new Notice(`已添加：${name}`);
     }
     return res;
   }
@@ -211,6 +227,7 @@
       onClose={() => (showImport = false)}
       onOpenNote={(path) => void openNote(path)}
       onImport={handleImport}
+      onCreateCustom={handleCreateCustom}
     />
   {/if}
 

@@ -8,7 +8,7 @@
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Svelte](https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte&logoColor=white)](https://svelte.dev/)
-[![Tests](https://img.shields.io/badge/Vitest-99%20passing-6E9F18?logo=vitest&logoColor=white)](tests/)
+[![Tests](https://img.shields.io/badge/Vitest-107%20passing-6E9F18?logo=vitest&logoColor=white)](tests/)
 
 </div>
 
@@ -24,7 +24,7 @@
 - **四大分类** — 电影 / 剧集 / 动漫 / 书籍，顶栏按分类切换并显示数量；已有笔记按 frontmatter、所在目录或类型（如「动画」）自动归类，新导入的条目会写入对应目录。
 - **组合筛选与搜索** — 可搜索标题、原名与别名；分类与状态（想看 / 在看 / 看完）可叠加筛选，例如「想看 + 电影」，还支持按类型、国家/地区筛选；排序支持开始日期、看完日期、我的评分、标题和添加时间。
 - **详情抽屉** — 点开卡片即可改状态、填写开始/看完日期（切换状态时自动补当天）、为剧集/动漫记录「看到第几集」、打 1–5 星评分、查看添加日期、打开笔记或豆瓣页面，也可在确认后把笔记移到 Obsidian 回收站。
-- **豆瓣搜索与导入** — 在弹窗里搜索豆瓣（结果按 电影 / 剧集 / 动漫 / 书籍 分组），或直接粘贴豆瓣链接 / 条目 ID。插件会抓取详情、下载封面到资源目录、生成笔记并写入 frontmatter，同时按豆瓣 ID 查重；对没有 `doubanId` 的旧书籍笔记还会按标题查重。
+- **豆瓣搜索与导入** — 在弹窗里搜索豆瓣（结果按 电影 / 剧集 / 动漫 / 书籍 分组），或直接粘贴豆瓣链接 / 条目 ID。插件会抓取详情、下载封面到资源目录、生成笔记并写入 frontmatter，同时按豆瓣 ID 查重；对没有 `doubanId` 的旧书籍笔记还会按标题查重。 如果搜不到想找的内容，可以切到 **自定义条目** 页签手动添加：标题、分类、原名、年份、类型、国家/地区、导演/主演或作者、集数、简介，并可选本地封面图片。
 - **添加日期** — 每个导入的条目都会记录添加日期（`addedDate`）；旧笔记没有该字段时用创建时间兜底。
 - **喜欢的人** — 分组维护喜欢的演员、导演、作家。支持搜索、按角色筛选、显示每位成员添加日期；右键分组可添加 / 重命名 / 删除分组，右键成员可移动到其他分组或新建分组并移入。
 - **跟随主题的界面** — 使用 Svelte 5 与手写 CSS，全部取自 Obsidian 主题变量，深浅色主题下都能正常显示。
@@ -79,7 +79,7 @@ OBSIDIAN_PLUGIN_DIR="/path/to/vault/.obsidian/plugins/douban-tracker" npm run de
    - 搜索框、喜欢的人（爱心图标）、**＋ 添加条目**；
    - 分类（全部 / 电影 / 剧集 / 动漫 / 书籍），右侧是类型、国家/地区、排序下拉菜单；
    - 状态（全部 / 想看 / 在看 / 看完）。分类与状态可以同时生效，例如「想看 + 电影」。
-3. **从豆瓣添加** — 点击 **＋ 添加条目**，输入作品名搜索（建议输入较完整的片名），或粘贴豆瓣链接 / 条目 ID，选择结果即可导入。卡片会立即出现；重复导入同一部作品会提示「已在库中」。
+3. **添加条目** — 点击 **＋ 添加条目**，可以输入作品名搜索豆瓣（建议输入较完整的片名）、粘贴豆瓣链接或条目 ID 导入，也可以切到 **自定义条目** 手动填写（搜索无结果时点「没有找到？添加自定义条目」也会直接跳到表单）。卡片会立即出现；重复导入同一部作品或添加同名条目会提示「已在库中」。
 4. **编辑详情** — 点击卡片打开详情抽屉，修改会直接写回笔记 frontmatter；点击抽屉外部或按 `Esc` 关闭。
 5. **喜欢的人** — 点击顶栏爱心图标打开弹窗，通过姓名和「角色 / 分组」下拉添加；右键分组或成员使用分组管理菜单（见上文）。
 
@@ -122,7 +122,7 @@ npm install
 npm run dev        # 监听构建
 npm run build      # 生产构建 -> main.js
 npm run typecheck  # tsc --noEmit
-npm test           # Vitest（99 个测试）
+npm test           # Vitest（107 个测试）
 npm run deploy     # 复制构建产物到 OBSIDIAN_PLUGIN_DIR
 ```
 

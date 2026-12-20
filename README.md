@@ -8,7 +8,7 @@
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Svelte](https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte&logoColor=white)](https://svelte.dev/)
-[![Tests](https://img.shields.io/badge/Vitest-99%20passing-6E9F18?logo=vitest&logoColor=white)](tests/)
+[![Tests](https://img.shields.io/badge/Vitest-107%20passing-6E9F18?logo=vitest&logoColor=white)](tests/)
 
 </div>
 
@@ -24,7 +24,7 @@ Your notes stay the source of truth: the board reads and writes the `500-Templat
 - **Four media categories** — 电影 (Movies) / 剧集 (TV) / 动漫 (Anime) / 书籍 (Books), shown as tabs with live counts. Existing notes are classified by frontmatter, folder or genre; new imports go to the matching folder.
 - **Combined filtering & search** — search title, original title and aliases; filter by category and status (想看 / 在看 / 看完) at the same time, plus genre and country/region; sort by start date, finish date, my rating, title, or date added.
 - **Detail drawer** — click any card to change status, set start/finish dates (auto-filled when a status changes), record *watched episode* for TV and anime, rate 1–5 stars, view the added date, open the note or the Douban page, or delete the note to the Obsidian trash with one confirmation.
-- **Douban search & import** — search Douban from the modal (results grouped as Movies / TV / Anime / Books), or paste a Douban subject URL / ID. The plugin fetches details, downloads the cover into your assets folder, creates the note with frontmatter and guards against duplicates (by Douban ID, and by title for older book notes without one).
+- **Douban search & import** — search Douban from the modal (results grouped as Movies / TV / Anime / Books), or paste a Douban subject URL / ID. The plugin fetches details, downloads the cover into your assets folder, creates the note with frontmatter and guards against duplicates (by Douban ID, and by title for older book notes without one). If search doesn't find the title, switch to the **自定义条目** (Custom entry) tab to add it manually — title, category, original title, year, genres, country/region, director/actor or author, episode count, synopsis and an optional local cover image.
 - **Added date** — every imported title records the date it was added (`addedDate`); old notes fall back to their creation time.
 - **Favorites** — keep lists of favorite actors, directors and authors in custom groups. Favorites support search, role filtering, per-member added dates, and right-click context menus: right-click a group to add / rename / delete groups, right-click a member to move it to another group.
 - **Theme-aware UI** — built with Svelte 5 and hand-written CSS using Obsidian theme variables, so it works in both light and dark themes.
@@ -79,7 +79,7 @@ Reload Obsidian (or toggle the plugin off and on) after rebuilding.
    - search box, favorites button, and **＋ 添加条目** (Add title);
    - category tabs (全部 / 电影 / 剧集 / 动漫 / 书籍) with genre, country/region and sort menus;
    - status tabs (全部 / 想看 / 在看 / 看完). Category and status filters combine, e.g. *想看 + 电影*.
-3. **Add from Douban** — click **＋ 添加条目**, search by title (full titles work best) or paste a Douban link / subject ID. Pick a result to import it; the card appears immediately, and re-importing the same subject shows “已在库中” (already in your vault).
+3. **Add a title** — click **＋ 添加条目** and either search Douban by title (full titles work best) / paste a Douban link or subject ID, or switch to **自定义条目** to create an entry by hand (from the “没有找到？添加自定义条目” link when a search has no results, or via the tab). Pick a result or fill the form to add it; the card appears immediately, and re-importing the same subject shows “已在库中” (already in your vault).
 4. **Edit details** — click a card to open the detail drawer. Changes are saved straight to the note's frontmatter. Click outside the drawer (or press `Esc`) to close it.
 5. **Favorites** — click the heart icon in the toolbar to open the favorites modal. Add names with the role (演员 / 导演 / 作家) and group selectors; right-click a group or a member for the group actions described above.
 
@@ -122,7 +122,7 @@ npm install
 npm run dev        # watch build
 npm run build      # production bundle -> main.js
 npm run typecheck  # tsc --noEmit
-npm test           # Vitest (99 tests)
+npm test           # Vitest (107 tests)
 npm run deploy     # copy build output to OBSIDIAN_PLUGIN_DIR
 ```
 

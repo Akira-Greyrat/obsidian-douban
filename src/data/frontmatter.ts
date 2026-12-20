@@ -1,4 +1,5 @@
 import type { DoubanSubjectDetail, MediaCategory, TeleplayItem, TeleplayState } from "../types";
+import type { CustomEntryInput } from "./custom";
 import { categoryToFrontmatterType, inferCategory } from "./category";
 import { normalizeDate, normalizeState, starsFromScore } from "./status";
 
@@ -169,6 +170,48 @@ export function buildImportedFields(
     addedDate: opts.addedDate,
     collectionDate: "",
     desc: detail.desc,
+  };
+}
+
+export function buildCustomFields(
+  input: CustomEntryInput,
+  opts: {
+    state: TeleplayState;
+    startDate: string | null;
+    finishDate: string | null;
+    createTime: string;
+    addedDate: string;
+  },
+): Record<string, FrontmatterValue> {
+  return {
+    title: input.title,
+    type: categoryToFrontmatterType(input.category),
+    category: input.category,
+    score: null,
+    scoreStar: "",
+    myRating: null,
+    myRatingStar: "",
+    originalTitle: input.originalTitle,
+    genre: input.genres,
+    datePublished: input.year,
+    director: input.director,
+    actor: input.actor,
+    author: input.author,
+    tags: [],
+    state: opts.state,
+    url: "",
+    aliases: [],
+    country: input.countries,
+    language: [],
+    IMDb: "",
+    time: "",
+    episode: input.episodeCount,
+    startDate: opts.startDate,
+    finishDate: opts.finishDate,
+    createTime: opts.createTime,
+    addedDate: opts.addedDate,
+    collectionDate: "",
+    desc: input.desc,
   };
 }
 

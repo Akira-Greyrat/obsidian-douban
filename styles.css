@@ -2335,3 +2335,349 @@ to {
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* ---------- custom entry form in import modal ---------- */
+
+.dt-app .dt-import-modal {
+  width: min(680px, 94vw);
+}
+
+.dt-app .dt-import-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--dt-border);
+  border-radius: 12px;
+  background: var(--background-secondary);
+}
+
+.dt-app .dt-import-tabs .dt-import-tab {
+  height: 28px;
+  min-height: 0;
+  padding: 0 14px;
+  margin: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--dt-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.dt-app .dt-import-tabs .dt-import-tab:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+  transform: none;
+}
+
+.dt-app .dt-import-tabs .dt-import-tab.active {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-weight: 600;
+}
+
+.dt-app .dt-import-tabs .dt-import-tab:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 28%, transparent);
+}
+
+.dt-app .dt-import-custom-link {
+  height: auto;
+  min-height: 0;
+  margin-top: 10px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--interactive-accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dt-app .dt-import-custom-link:hover {
+  background: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
+  text-decoration: underline;
+  transform: none;
+}
+
+.dt-app .dt-custom-scroll {
+  padding-right: 4px;
+}
+
+.dt-app .dt-custom-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dt-app .dt-custom-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+
+.dt-app .dt-custom-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.dt-app .dt-custom-field-wide {
+  grid-column: 1 / -1;
+}
+
+.dt-app .dt-custom-label {
+  color: var(--dt-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.dt-app .dt-custom-label em {
+  color: var(--color-red, #e5484d);
+  font-style: normal;
+}
+
+.dt-app .dt-custom-input,
+.dt-app .dt-custom-textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  border: 1px solid var(--dt-border);
+  border-radius: 10px;
+  background: var(--background-secondary);
+  box-shadow: none;
+  color: var(--text-normal);
+  font-family: inherit;
+  font-size: 12.5px;
+}
+
+.dt-app .dt-custom-input {
+  height: 32px;
+  padding: 0 10px;
+}
+
+.dt-app .dt-custom-textarea {
+  min-height: 74px;
+  padding: 8px 10px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.dt-app .dt-custom-input:focus,
+.dt-app .dt-custom-textarea:focus {
+  outline: none;
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 22%, transparent);
+}
+
+.dt-app .dt-custom-cats {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--dt-border);
+  border-radius: 12px;
+  background: var(--background-secondary);
+}
+
+.dt-app .dt-custom-cats .dt-custom-cat {
+  height: 28px;
+  min-height: 0;
+  padding: 0 16px;
+  margin: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--dt-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.dt-app .dt-custom-cats .dt-custom-cat:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+  transform: none;
+}
+
+.dt-app .dt-custom-cats .dt-custom-cat.active {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-weight: 600;
+}
+
+.dt-app .dt-custom-cats .dt-custom-cat:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 28%, transparent);
+}
+
+.dt-app .dt-custom-cover {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dt-app .dt-custom-cover-preview {
+  display: block;
+  flex: none;
+  width: 52px;
+  height: 72px;
+  border: 1px solid var(--dt-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--background-secondary);
+}
+
+.dt-app .dt-custom-cover-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dt-app .dt-custom-cover-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dt-app .dt-custom-cover-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text-normal);
+  font-size: 12.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dt-app .dt-custom-cover-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dt-app .dt-custom-cover-pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--dt-border);
+  border-radius: 10px;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+
+.dt-app .dt-custom-cover-pick:hover {
+  border-color: var(--interactive-accent);
+  color: var(--interactive-accent);
+}
+
+.dt-app .dt-custom-cover-pick input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.dt-app .dt-custom-cover-hint {
+  color: var(--dt-muted);
+  font-size: 11.5px;
+}
+
+.dt-app .dt-custom-cover-remove {
+  height: 30px;
+  min-height: 0;
+  padding: 0 10px;
+  margin: 0;
+  border: 1px solid var(--dt-border);
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--dt-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.dt-app .dt-custom-cover-remove:hover {
+  border-color: color-mix(in srgb, var(--color-red, #e5484d) 45%, var(--dt-border));
+  background: color-mix(in srgb, var(--color-red, #e5484d) 8%, transparent);
+  color: var(--color-red, #e5484d);
+  transform: none;
+}
+
+.dt-app .dt-custom-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-bottom: 2px;
+}
+
+.dt-app .dt-custom-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 34px 16px 28px;
+  text-align: center;
+}
+
+.dt-app .dt-custom-done-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.dt-app .dt-custom-done-title {
+  color: var(--text-normal);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dt-app .dt-custom-done-path {
+  color: var(--dt-muted);
+  font-family: var(--font-monospace, monospace);
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.dt-app .dt-custom-done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
